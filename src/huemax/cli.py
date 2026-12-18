@@ -70,8 +70,17 @@ def run_hooks(name, mode, palette):
       _warn("hook %s failed (%s)" % (hook, rc))
 
 
+def version():
+  try:
+    with open(os.path.join(os.path.dirname(bundled_dir()), "VERSION"), encoding="utf-8") as f:
+      return f.readline().strip() or "unknown"
+  except OSError:
+    return "unknown"
+
+
 def main(argv):
   p = argparse.ArgumentParser(prog="huemax", description="Switch the colour theme every tool reads.")
+  p.add_argument("--version", action="version", version="huemax " + version())
   sub = p.add_subparsers(dest="cmd", metavar="COMMAND")
   sub.required = True
   sub.add_parser("list", help="themes on the search path, * marks the current one")

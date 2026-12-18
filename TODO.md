@@ -19,7 +19,8 @@ Tick items rather than renumbering.
 
 - [x] Converter (Python 3.9 stdlib): parse `colors.toml`, derive missing hues and roles, write `palette.env`
 - [x] `huemax list | show | set | current | path`; atomic `current` swap; `theme-set.d` hooks with `<name> <mode>` and `HUEMAX_PALETTE`
-- [ ] Installer (`~/.local/bin/huemax` link, first `set`), CI on macOS and Ubuntu, shellcheck where shell appears
+- [x] Installer: release download or clone link, first `set`, `--uninstall`; CI on macOS and Ubuntu, Python 3.9 and 3.13, shellcheck
+- [ ] First release (`v0.1.0` with a GitHub release; the installer's default needs `releases/latest`)
 - [ ] Input adapters: Catppuccin names, ANSI with Omarchy keys, base16
 - [ ] Templates for apps that cannot read `palette.env` (Ghostty, pi, Claude Code themes)
 - [ ] swarmdeck R4: table mapping every Catppuccin-name use to a hue or role, approved before code changes

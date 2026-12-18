@@ -2,7 +2,15 @@
 
 One colour theme for the terminal, tmux, Claude Code and anything else that can read a file. `huemax set nord` converts a theme into a flat palette every tool reads, then runs your hooks so running apps reload.
 
-Status: pre-release. No installer yet; link `bin/huemax` onto your PATH by hand. Needs Python 3.9 or later, standard library only.
+Status: pre-release. Needs Python 3.9 or later, standard library only.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/WernerVdM97/hue-maxxing/main/install.sh | bash -s -- --ref dev
+```
+
+Until the first release, pass `--ref dev` (or `--ref main`). From a clone, `./install.sh` links the clone instead, so `git pull` is the update. Either way the command lands in `~/.local/bin/huemax`, and a first install makes `catppuccin-mocha` current (`--theme NAME` for another). `--uninstall` removes the command, downloaded releases and converted palettes, and keeps `~/.config/huemax`.
 
 ## Use
 
