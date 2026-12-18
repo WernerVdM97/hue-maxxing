@@ -1,0 +1,22 @@
+# Nord, https://www.nordtheme.com/docs/colors-and-palettes
+# Comments name the Nord colour. No pinks, and no greys between nord3 and nord4: huemax derives them.
+
+mode = "dark"
+
+red = "#bf616a"     # nord11
+orange = "#d08770"  # nord12
+yellow = "#ebcb8b"  # nord13
+green = "#a3be8c"   # nord14
+teal = "#8fbcbb"    # nord7
+cyan = "#88c0d0"    # nord8
+sky = "#81a1c1"     # nord9
+blue = "#5e81ac"    # nord10
+purple = "#b48ead"  # nord15
+
+bg = "#2e3440"         # nord0
+surface_1 = "#3b4252"  # nord1
+surface_2 = "#434c5e"  # nord2
+surface_3 = "#4c566a"  # nord3
+border = "#4c566a"     # nord3
+fg = "#d8dee9"         # nord4
+accent = "cyan"        # nord8, Nord's primary accent

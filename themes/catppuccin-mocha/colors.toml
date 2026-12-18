@@ -1,0 +1,31 @@
+# Catppuccin Mocha, https://catppuccin.com/palette
+# Comments name the Catppuccin colour. No amber, lime or magenta: huemax derives them.
+
+mode = "dark"
+
+red = "#f38ba8"     # red
+coral = "#f2cdcd"   # flamingo
+orange = "#fab387"  # peach
+yellow = "#f9e2af"  # yellow
+green = "#a6e3a1"   # green
+teal = "#94e2d5"    # teal
+cyan = "#89dceb"    # sky
+sky = "#74c7ec"     # sapphire
+blue = "#89b4fa"    # blue
+indigo = "#b4befe"  # lavender
+purple = "#cba6f7"  # mauve
+pink = "#f5c2e7"    # pink
+rose = "#eba0ac"    # maroon
+
+bg_sunk = "#181825"    # mantle
+bg = "#1e1e2e"         # base
+surface_1 = "#313244"  # surface0
+surface_2 = "#45475a"  # surface1
+surface_3 = "#585b70"  # surface2
+border = "#6c7086"     # overlay0
+fg = "#cdd6f4"         # text
+fg_dim = "#a6adc8"     # subtext0
+fg_mute = "#7f849c"    # overlay1
+fg_faint = "#6c7086"   # overlay0
+on_accent = "#11111b"  # crust
+info = "sky"
