@@ -23,6 +23,6 @@ Tick items rather than renumbering.
 - [ ] First release (`v0.1.0` with a GitHub release; the installer's default needs `releases/latest`)
 - [ ] Input adapters: Catppuccin names, ANSI with Omarchy keys, base16
 - [ ] Templates for apps that cannot read `palette.env` (Ghostty, pi, Claude Code themes)
-- [ ] swarmdeck R4: table mapping every Catppuccin-name use to a hue or role, approved before code changes
-- [ ] tmux-onebar and nocap default to the huemax palette when it exists, before their built-in table
+- [x] swarmdeck R4: table mapping every Catppuccin-name use to a hue or role, approved before code changes. Done: swarmdeck `0c9d42f`
+- [x] tmux-onebar and nocap default to the huemax palette when it exists, before their built-in table. Done: tmux-onebar `d0254dd`, nocap `e129311`
 - [ ] Omarchy adapter, last
