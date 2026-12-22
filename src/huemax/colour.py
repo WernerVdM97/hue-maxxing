@@ -73,3 +73,9 @@ def mix_lch(h1, h2, t, span=None):
     d = fwd if abs(fwd - span) <= abs(fwd - 360 - span) else fwd - 360
   L, C, H = L1 + (L2 - L1) * t, C1 + (C2 - C1) * t, math.radians((H1 + d * t) % 360)
   return from_lab((L, C * math.cos(H), C * math.sin(H)))
+
+
+def ground(bg, fg, hue, step, share):
+  """bg, `step` lighter towards fg, with `share` of the hue's chroma. A plain mix goes grey on a blue bg."""
+  base, text, tint = to_lab(bg), to_lab(fg), to_lab(hue)
+  return from_lab((base[0] + (step if text[0] > base[0] else -step), tint[1] * share, tint[2] * share))

@@ -50,7 +50,7 @@ class InstallTest(unittest.TestCase):
     self.bin = self.home + "/.local/bin"
 
   def env(self, **extra):
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "HUEMAX_"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "HUEMAX_", "PI_"))}
     env.update(HOME=self.home, TMPDIR=self.home)
     env.update(extra)
     return env
@@ -86,12 +86,14 @@ class InstallTest(unittest.TestCase):
   def test_upgrade_keeps_the_theme(self):
     self.install()
     self.huemax("set", "gruvbox-dark")
+    os.remove(self.state + "/current/eza/theme.yml")  # as if the old version did not write it
     rc, out, err = self.install(tar=_work["tar2"])
     self.assertEqual(rc, 0, err)
     self.assertEqual(os.readlink(self.data + "/current"), "9.9.9")
     self.assertFalse(os.path.exists(self.data + "/" + _work["version"]))
     self.assertEqual(self.huemax("current"), (0, "gruvbox-dark"))
     self.assertIn("kept      gruvbox-dark", out)
+    self.assertTrue(os.path.isfile(self.state + "/current/eza/theme.yml"))
 
   def test_a_clone_is_linked(self):
     rc, out, err = self.install(tar=False)
@@ -157,12 +159,15 @@ class InstallTest(unittest.TestCase):
     self.assertIn("does not look like a huemax release", err)
 
   def test_uninstall_keeps_config(self):
+    pi_theme = self.home + "/.pi/agent/themes/huemax.json"
+    os.makedirs(self.home + "/.pi/agent")
     self.install()
+    self.assertTrue(os.path.isfile(pi_theme))
     mine = self.home + "/.config/huemax/themes/mine"
     os.makedirs(mine)
     rc, out, err = self.install("--uninstall", tar=False)
     self.assertEqual(rc, 0, err)
-    for gone in (self.bin + "/huemax", self.data, self.state):
+    for gone in (self.bin + "/huemax", self.data, self.state, pi_theme):
       self.assertFalse(os.path.lexists(gone), gone)
     self.assertTrue(os.path.isdir(mine))
     self.assertFalse(os.path.exists(self.bin), "the installer made ~/.local/bin, so it goes too")

@@ -54,6 +54,15 @@ class CliTest(unittest.TestCase):
     self.assertTrue(os.path.isfile(os.path.join(self.state, "themes", "nord", "palette.env")))
     self.assertEqual([f for f in os.listdir(self.state) if f.endswith(".tmp")], [])
 
+  def test_set_writes_the_eza_theme(self):
+    theme = os.path.join(self.state, "current", "eza", "theme.yml")
+    self.run_cli("set", "nord")
+    with open(theme) as f:
+      self.assertIn("#5e81ac", f.read())
+    self.run_cli("set", "gruvbox-dark")
+    with open(theme) as f:
+      self.assertIn("theme gruvbox-dark", f.readline())
+
   def test_current_before_any_set(self):
     self.assertEqual(self.run_cli("current")[0], 1)
 
@@ -83,6 +92,27 @@ class CliTest(unittest.TestCase):
     rc, _, err = self.run_cli("set", "nord")
     self.assertEqual(rc, 0)
     self.assertIn("10-fail failed (3)", err)
+
+  def test_alone_it_shows_the_theme_and_the_commands(self):
+    rc, out, err = self.run_cli()
+    self.assertEqual((rc, err), (0, ""))
+    self.assertIn("no theme yet", out)
+    self.run_cli("set", "nord")
+    out = self.run_cli()[1]
+    self.assertEqual(out.splitlines()[0], "nord")
+    for command in ("pick", "set NAME", "list", "show NAME", "current", "path"):
+      self.assertIn("huemax %s " % command, out)
+    self.assertNotIn("\x1b", out)
+
+  def test_alone_on_a_terminal_it_is_in_the_themes_colours(self):
+    self.run_cli("set", "nord")
+    with mock.patch("huemax.cli._colour", return_value=True):
+      self.assertIn("38;2;94;129;172m", self.run_cli()[1])
+
+  def test_pick_needs_a_terminal(self):
+    rc, _, err = self.run_cli("pick")
+    self.assertEqual(rc, 1)
+    self.assertIn("needs a terminal", err)
 
   def test_errors(self):
     rc, _, err = self.run_cli("set", "nope")

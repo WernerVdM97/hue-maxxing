@@ -61,7 +61,10 @@ main() {
     "$bin/huemax" set "$theme" >/dev/null || die "could not set $theme; see the message above"
     say "set       $theme"
   else
-    say "kept      $("$bin/huemax" current) as the current theme"
+    theme="$("$bin/huemax" current)"
+    # Converted again: a new version may write files the old one did not.
+    "$bin/huemax" set "$theme" >/dev/null || warn "could not convert $theme again; see the message above"
+    say "kept      $theme as the current theme"
   fi
 
   case ":$PATH:" in
@@ -223,6 +226,11 @@ do_uninstall() {
     say "removed   $state (tools fall back to their built-in palette)"
     found=1
   fi
+  local pi_theme="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/themes/huemax.json"
+  local iterm="$HOME/Library/Application Support/iTerm2/DynamicProfiles/huemax.json" f
+  for f in "$pi_theme" "$iterm"; do
+    if [ -f "$f" ]; then rm -f "$f"; say "removed   $f"; found=1; fi
+  done
   [ "$found" = 1 ] || say "nothing to remove"
   say "kept your config: delete ~/.config/huemax yourself if you want it gone"
 }

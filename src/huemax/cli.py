@@ -1,28 +1,40 @@
-"""huemax list | show NAME | set NAME | current | path"""
+"""huemax | pick | set NAME | list | show NAME | current | path | setup APP"""
 import argparse
 import os
 import subprocess
 import sys
+import tempfile
 
+from . import delta, eza, iterm2, pi, tmux, zsh
+from .files import write
 from .resolve import render, resolve
 from .theme import ThemeError, available, bundled_dir, config_dir, find, parse, state_dir
+
+# Apps that cannot read palette.env. Each renders a FILE in the theme's state folder; one that
+# wants it elsewhere, or has to be told, also has apply().
+APPS = (delta, eza, iterm2, pi, tmux, zsh)
+
+COMMANDS = (
+  ("pick", "", "choose a theme with a live preview"),
+  ("set", "NAME", "switch to a theme and run your hooks"),
+  ("list", "", "the themes you have, * marks the current one"),
+  ("show", "NAME", "print a theme's palette, change nothing"),
+  ("current", "", "the current theme's name"),
+  ("path", "", "where huemax reads and writes"),
+  ("setup", "APP", "make an app use its huemax theme (pi)"),
+)
 
 
 def _warn(msg):
   print("huemax: " + msg, file=sys.stderr)
 
 
-def convert(name):
+def convert(name, warn=_warn):
+  """(mode, {path in the theme's state folder: text})"""
   path = find(name)
-  mode, colours = resolve(*parse(path, warn=_warn))
-  return mode, render(name, mode, colours)
-
-
-def _write(path, text):
-  tmp = "%s.%d.tmp" % (path, os.getpid())
-  with open(tmp, "w", encoding="utf-8") as f:
-    f.write(text)
-  os.replace(tmp, path)
+  mode, colours = resolve(*parse(path, warn=warn))
+  files = {app.FILE: app.render(name, mode, colours) for app in APPS}
+  return mode, dict(files, **{"palette.env": render(name, mode, colours)})
 
 
 def current_name():
@@ -32,12 +44,13 @@ def current_name():
   return os.path.basename(os.readlink(link).rstrip("/")) or None
 
 
-def set_theme(name):
-  mode, text = convert(name)
+def set_theme(name, warn=_warn, hook_out=None):
+  """hook_out: a file for what the hooks print, which also keeps them off our stdin."""
+  mode, files = convert(name, warn)
   state = state_dir()
   folder = os.path.join(state, "themes", name)
-  os.makedirs(folder, exist_ok=True)
-  _write(os.path.join(folder, "palette.env"), text)
+  for path, text in files.items():
+    write(os.path.join(folder, path), text)
   current = os.path.join(state, "current")
   if os.path.lexists(current) and not os.path.islink(current):
     raise ThemeError("%s is not a symlink; move it away first" % current)
@@ -45,11 +58,17 @@ def set_theme(name):
   tmp = "%s.%d.tmp" % (current, os.getpid())
   os.symlink(os.path.join("themes", name), tmp)
   os.replace(tmp, current)
-  run_hooks(name, mode, os.path.join(current, "palette.env"))
+  for app in APPS:
+    if hasattr(app, "apply"):
+      try:
+        app.apply(files[app.FILE], os.path.join(current, app.FILE))
+      except OSError as e:
+        warn("%s was not updated: %s" % (app.__name__.rpartition(".")[2], e))
+  run_hooks(name, mode, os.path.join(current, "palette.env"), warn, hook_out)
   return mode
 
 
-def run_hooks(name, mode, palette):
+def run_hooks(name, mode, palette, warn=_warn, out=None):
   folder = os.path.join(config_dir(), "hooks", "theme-set.d")
   try:
     hooks = sorted(os.listdir(folder))
@@ -63,11 +82,59 @@ def run_hooks(name, mode, palette):
     # Not executable: run with bash, as Omarchy does, so its hooks work unchanged.
     cmd = [path] if os.access(path, os.X_OK) else ["bash", path]
     try:
-      rc = subprocess.call(cmd + [name, mode], env=env)
+      rc = subprocess.call(cmd + [name, mode], env=env, stdin=out and subprocess.DEVNULL, stdout=out, stderr=out)
     except OSError as e:
       rc = e
     if rc != 0:
-      _warn("hook %s failed (%s)" % (hook, rc))
+      warn("hook %s failed (%s)" % (hook, rc))
+
+
+def pick():
+  if not (sys.stdin.isatty() and sys.stdout.isatty()):
+    raise ThemeError("pick needs a terminal; huemax set NAME does not")
+  from . import pick as picker
+  done, problems = [], []
+  with tempfile.TemporaryFile() as hook_out:
+    def apply(name):
+      mine = []
+      try:
+        done.append((name, set_theme(name, mine.append, hook_out)))
+        ok = True
+      except (ThemeError, OSError) as e:
+        mine.append(str(e))
+        ok = False
+      problems.extend(mine)
+      return ok, mine
+
+    picker.run(current_name(), apply, problems.append)
+    hook_out.seek(0)
+    sys.stdout.buffer.write(hook_out.read())
+  for text in problems:
+    _warn(text)
+  if done:
+    print("%s (%s)" % done[-1])
+
+
+def _colour():
+  return sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
+
+
+def overview():
+  """The current theme and the commands."""
+  name, colours = current_name(), {}
+  try:
+    with open(os.path.join(state_dir(), "current", "palette.env"), encoding="utf-8") as f:
+      colours = dict(line.strip().split("=", 1) for line in f if "=#" in line)
+  except OSError:
+    pass
+  ink = (lambda s, code: "\033[%sm%s\033[0m" % (code, s)) if _colour() else (lambda s, code: s)
+  block = lambda c: ink("\u2588\u2588", "38;2;%d;%d;%d" % tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)))
+  row = [block(colours[h]) for h in ("red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink") if h in colours]
+  print("  ".join([ink(name or "no theme yet", "1")] + [" ".join(row)] * (bool(row) and _colour())))
+  print()
+  for command, arg, text in COMMANDS:
+    call = (command + " " + arg).strip()
+    print("%s %s%s  %s" % (ink("huemax", "2"), ink(call, "1"), " " * (9 - len(call)), ink(text, "2")))
 
 
 def version():
@@ -82,22 +149,24 @@ def main(argv):
   p = argparse.ArgumentParser(prog="huemax", description="Switch the colour theme every tool reads.")
   p.add_argument("--version", action="version", version="huemax " + version())
   sub = p.add_subparsers(dest="cmd", metavar="COMMAND")
-  sub.required = True
-  sub.add_parser("list", help="themes on the search path, * marks the current one")
-  sub.add_parser("show", help="print a theme converted, change nothing").add_argument("name")
-  sub.add_parser("set", help="convert a theme, make it current, run the hooks").add_argument("name")
-  sub.add_parser("current", help="the current theme's name")
-  sub.add_parser("path", help="where huemax reads and writes")
+  for command, arg, text in COMMANDS:
+    c = sub.add_parser(command, help=text)
+    if arg:
+      c.add_argument("name", metavar=arg)
   args = p.parse_args(argv)
 
   try:
-    if args.cmd == "list":
+    if not args.cmd:
+      overview()
+    elif args.cmd == "pick":
+      pick()
+    elif args.cmd == "list":
       cur, user = current_name(), os.path.join(config_dir(), "themes")
       for name, path in available().items():
         mark = "*" if name == cur else " "
         print("%s %s%s" % (mark, name, "  (yours)" if path.startswith(user + os.sep) else ""))
     elif args.cmd == "show":
-      sys.stdout.write(convert(args.name)[1])
+      sys.stdout.write(convert(args.name)[1]["palette.env"])
     elif args.cmd == "set":
       print("%s (%s)" % (args.name, set_theme(args.name)))
     elif args.cmd == "current":
@@ -110,6 +179,10 @@ def main(argv):
       print("state    %s" % state_dir())
       print("config   %s" % config_dir())
       print("bundled  %s" % bundled_dir())
+    elif args.cmd == "setup":
+      if args.name != "pi":
+        raise ThemeError("setup knows only pi")
+      print("pi: huemax (was %s). Open sessions take it after /reload." % pi.setup())
   except (ThemeError, OSError) as e:
     _warn(str(e))
     return 1
