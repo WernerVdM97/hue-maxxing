@@ -55,8 +55,9 @@ class InstallTest(unittest.TestCase):
     env.update(extra)
     return env
 
-  def install(self, *args, tar=True):
-    extra = {"HUEMAX_TARBALL": tar if isinstance(tar, str) else _work["tar"]} if tar else {}
+  def install(self, *args, tar=True, **extra):
+    if tar:
+      extra["HUEMAX_TARBALL"] = tar if isinstance(tar, str) else _work["tar"]
     p = subprocess.run([BASH, INSTALL] + list(args), env=self.env(**extra), stdout=subprocess.PIPE,
                        stderr=subprocess.PIPE, universal_newlines=True, timeout=60)
     return p.returncode, p.stdout, p.stderr
@@ -107,6 +108,45 @@ class InstallTest(unittest.TestCase):
     self.assertEqual(rc, 1)
     self.assertIn("not a link", err)
     self.assertFalse(os.path.exists(self.data))
+
+  def test_a_failed_or_interrupted_run_keeps_the_version_that_worked(self):
+    self.assertEqual(self.install()[0], 0)
+    stubs = self.home + "/stubs"
+    os.makedirs(stubs)
+    for stub in ("exit 1", 'case "$1" in */x) kill -INT $PPID; sleep 1; exit 1;; esac; exec /bin/mv "$@"',
+                 'case "$1" in */.new.*) exit 1;; esac; exec /bin/mv "$@"'):
+      with open(stubs + "/mv", "w") as f:
+        f.write("#!/bin/sh\n" + stub + "\n")
+      os.chmod(stubs + "/mv", 0o755)
+      self.assertNotEqual(self.install(PATH=stubs + ":" + os.environ["PATH"])[0], 0, stub)
+      self.assertEqual(self.huemax("--version"), (0, "huemax " + _work["version"]), stub)
+      self.assertEqual([n for n in os.listdir(self.data) if n.startswith((".new", ".old"))], [], stub)
+    self.assertEqual(self.install()[0], 0)
+
+  def test_a_link_to_something_else_is_left_alone(self):
+    other = self.home + "/venv/bin/huemax"
+    os.makedirs(os.path.dirname(other))
+    open(other, "w").close()
+    os.makedirs(self.bin)
+    os.symlink(other, self.bin + "/huemax")
+    self.assertEqual(self.install()[0], 1)
+    self.install("--uninstall")
+    self.assertEqual(os.readlink(self.bin + "/huemax"), other)
+    os.remove(other)  # a clone that moved leaves a dead link, which may be replaced
+    self.assertEqual(self.install()[0], 0)
+
+  def test_a_link_to_a_clone_can_become_a_release_and_back(self):
+    self.install(tar=False)
+    self.assertEqual(self.install()[0], 0)
+    self.assertEqual(os.readlink(self.bin + "/huemax"), self.data + "/current/bin/huemax")
+    self.assertEqual(self.install(tar=False)[0], 0)
+    self.assertEqual(os.readlink(self.bin + "/huemax"), ROOT + "/bin/huemax")
+
+  def test_odd_refs_and_a_relative_data_home(self):
+    for ref in ("current", "..", ".x", "-x"):
+      self.assertEqual(self.install("--ref=" + ref)[0], 1, ref)
+    self.assertEqual(self.install(XDG_DATA_HOME="rel")[0], 0)
+    self.assertEqual(self.huemax("--version")[0], 0)
 
   def test_a_tarball_that_is_not_huemax_is_refused(self):
     bad = os.path.join(self.home, "bad.tar.gz")

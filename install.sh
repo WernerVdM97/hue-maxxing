@@ -19,7 +19,8 @@ main() {
 
   local url_base="${HUEMAX_URL_BASE:-https://github.com/$OWNER/$REPO/archive}"
   local api_base="${HUEMAX_API_BASE:-https://api.github.com/repos/$OWNER/$REPO}"
-  local data="${XDG_DATA_HOME:-$HOME/.local/share}/huemax"
+  local data="$HOME/.local/share/huemax"
+  case "${XDG_DATA_HOME:-}" in /*) data="$XDG_DATA_HOME/huemax" ;; esac  # a relative one is invalid
   local state="${XDG_STATE_HOME:-$HOME/.local/state}/huemax"
   local bin="$HOME/.local/bin"
   local ref="" theme="catppuccin-mocha" uninstall=0
@@ -42,7 +43,7 @@ main() {
   fi
 
   check_python
-  check_link "$bin/huemax"
+  check_link "$data" "$bin/huemax"
 
   local made_bin=0
   if [ ! -d "$bin" ]; then made_bin=1; fi
@@ -74,10 +75,10 @@ main() {
 install_release() {
   local data="$1" bin="$2" made_bin="$3" ref="$4" url_base="$5" api_base="$6"
   command -v tar >/dev/null 2>&1 || die "tar is required"
-  local tmp
+  local tmp stage="$data/.new.$$"
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/huemax-install.XXXXXX")"
   # shellcheck disable=SC2064
-  trap "rm -rf '$tmp'" EXIT
+  trap "rm -rf '$tmp' '$stage'" EXIT
 
   local tarball
   if [ -n "${HUEMAX_TARBALL:-}" ]; then
@@ -101,6 +102,7 @@ install_release() {
     [ -n "$version" ] || version=local
   fi
   version="$(printf '%s' "$version" | tr '/ ' '--')"
+  case "$version" in current|.*|-*) die "cannot install a version called $version" ;; esac
 
   mkdir -p "$data" "$bin"
   if [ ! -f "$data/.installer" ]; then
@@ -108,9 +110,8 @@ install_release() {
     if [ "$made_bin" = 1 ]; then echo "created-bin-dir" >>"$data/.installer"; fi
   fi
 
-  rm -rf "${data:?}/${version:?}"
-  mv "$tmp/x" "$data/$version"
-  ln -sfn "$version" "$data/current"
+  mv "$tmp/x" "$stage" || die "could not write to $data"
+  put_in_place "$stage" "$data" "$version"
   say "installed $data/$version"
 
   local d
@@ -165,25 +166,42 @@ latest_tag() {
   printf '%s\n' "$tag"
 }
 
-check_link() {
-  local at="$1"
-  if [ -L "$at" ]; then
-    case "$(readlink "$at")" in
-      */bin/huemax) ;;
-      *) die "$at exists and is not a huemax link; move it away and re-run" ;;
-    esac
-  elif [ -e "$at" ]; then
-    die "$at exists and is not a link; move it away and re-run"
+# put_in_place STAGE DATA VERSION: only renames, so a run that fails or is interrupted leaves the
+# version that worked
+put_in_place() {
+  local stage="$1" data="$2" version="$3" old="$2/.old.$$"
+  trap '' INT TERM HUP
+  if [ -d "$data/$version" ]; then mv "$data/$version" "$old"; fi
+  if ! mv "$stage" "$data/$version"; then
+    if [ -d "$old" ]; then mv "$old" "$data/$version"; fi
+    die "could not write to $data"
   fi
+  ln -sfn "$version" "$data/current"
+  trap - INT TERM HUP
+  rm -rf "${data:?}"/.old.* "${data:?}"/.new.*
+}
+
+# ours DATA LINK: is it a link this installer made, to a release or to a clone
+ours() {
+  [ -L "$2" ] || return 1
+  local to
+  to="$(readlink "$2")"
+  case "$to" in
+    "$1/current/bin/huemax"|*/share/huemax/current/bin/huemax) return 0 ;;
+    */bin/huemax) is_clone "${to%/bin/huemax}" || [ ! -e "$to" ]; return $? ;;  # or a clone that moved away
+  esac
+  return 1
+}
+
+check_link() {
+  if ours "$1" "$2"; then return 0; fi
+  if [ -L "$2" ]; then die "$2 exists and is not a link this installer made; move it away and re-run"; fi
+  if [ -e "$2" ]; then die "$2 exists and is not a link; move it away and re-run"; fi
 }
 
 do_uninstall() {
   local data="$1" state="$2" bin="$3" found=0 made_bin=0
-  if [ -L "$bin/huemax" ]; then
-    case "$(readlink "$bin/huemax")" in
-      */bin/huemax) rm -f "$bin/huemax"; say "removed   $bin/huemax"; found=1 ;;
-    esac
-  fi
+  if ours "$data" "$bin/huemax"; then rm -f "$bin/huemax"; say "removed   $bin/huemax"; found=1; fi
   if [ -d "$data" ]; then
     if [ -f "$data/.installer" ] && grep -q '^created-bin-dir$' "$data/.installer"; then made_bin=1; fi
     local d
@@ -194,6 +212,7 @@ do_uninstall() {
         rm -rf "${d:?}"
       fi
     done
+    rm -rf "${data:?}"/.old.* "${data:?}"/.new.*
     rm -f "$data/.installer"
     if rmdir "$data" 2>/dev/null; then say "removed   $data"; else say "kept      $data (it holds files huemax did not put there)"; fi
     found=1
