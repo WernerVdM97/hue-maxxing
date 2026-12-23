@@ -79,12 +79,12 @@ def hard_to_read(colours):
 
   found = []
   if ratio("fg", "bg") < TEXT:
-    found.append("fg on bg is %.2f:1, text needs %s" % (ratio("fg", "bg"), TEXT))
+    found.append("fg on bg %.2f:1, under %s" % (ratio("fg", "bg"), TEXT))
   # A role is usually one of the hues, and one colour counts once
   accents = {colours[name]: name for name in reversed(HUE_NAMES + ("accent", "ok", "warn", "error", "info"))}
   weak = sorted((ratio(name, "on_accent"), name) for name in accents.values() if ratio(name, "on_accent") < ACCENT)
   if weak:
-    found.append("%d of %d accents are under %d:1 against on_accent, worst %s" % (
+    found.append("%d of %d accents under %d:1, worst %s" % (
       len(weak), len(accents), ACCENT, ", ".join("%s %.2f" % (name, r) for r, name in weak[:3])))
   return "; ".join(found)
 

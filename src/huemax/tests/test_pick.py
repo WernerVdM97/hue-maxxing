@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 from huemax import pick
+from huemax.cli import convert
 
 BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "bin", "huemax")
 
@@ -82,6 +83,17 @@ class PickerTest(unittest.TestCase):
     self.assertIn("hook 50-x failed (3)", self.draw())
     self.p.done("catppuccin-mocha", False, ["disk full"])
     self.assertEqual(self.names[self.p.cur], "nord")
+
+  def test_a_warning_is_whole_at_every_width(self):
+    problems = []
+    convert("catppuccin-latte", problems.append)
+    self.p.pick(self.names.index("catppuccin-latte"))
+    self.p.done("catppuccin-latte", True, problems)
+    for w, h in ((200, 60), (120, 34), (80, 24), (62, 23), (50, 30), (34, 12)):
+      room = w - (pick.SIDE if w >= pick.SIDE + pick.SMALL[0] - 3 else 0)
+      rows = [line[:room].strip() for line in self.draw(w, h).splitlines()]
+      foot = " ".join(rows[next(i for i, r in enumerate(rows) if r.startswith("catppuccin-latte is set")):])
+      self.assertEqual(foot, "catppuccin-latte is set, low contrast: 13 of 16 accents under 3:1, worst yellow 1.97, pink 1.99, amber 2.10", (w, h))
 
   def test_tabs(self):
     self.assertIn("harvest.py", self.key("2"))

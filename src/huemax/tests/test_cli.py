@@ -95,7 +95,7 @@ class CliTest(unittest.TestCase):
     for command in ("show", "set"):
       rc, _, err = self.run_cli(command, "pale")
       self.assertEqual((rc, err.count("\n")), (0, 1), err)
-      self.assertIn("low contrast: fg on bg is 2.32:1", err)
+      self.assertIn("low contrast: fg on bg 2.32:1", err)
     self.assertEqual(self.run_cli("current")[1], "pale\n")
     self.assertEqual(self.run_cli("set", "nord")[2], "")
 

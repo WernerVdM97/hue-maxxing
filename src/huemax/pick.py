@@ -7,6 +7,7 @@ thread and comes back through `done`.
 import math
 import os
 import queue
+import textwrap
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -206,14 +207,17 @@ class Picker:
     s.hit(1, 0, h, w, ("art", None))
 
   def _foot(self, s, w, y, pal, side):
+    text, colour = self.note
+    if text:
+      lines = textwrap.wrap(text, w - 2, break_on_hyphens=False)[:s.h // 3]
+      for r, line in enumerate(lines, y + 1 - len(lines)):
+        s.put(r, 0, " " * w, None, pal["bg"], False, w)
+        s.put(r, 1, line, pal[colour], None, True, w)
+      return
     x = 1
     if not side:
       x = s.put(y, x, self.names[self.sel], pal["fg"], None, True, w)
       x = s.put(y, x + 1, "%s %d/%d" % (self.themes[self.sel][1], self.sel + 1, len(self.names)), pal["fg_mute"], None, False, w) + 2
-    text, colour = self.note
-    if text:
-      s.put(y, x, text, pal[colour], None, True, w)
-      return
     for key, what in (("\u2191\u2193", "browse"), ("tab", "preview"), ("enter", "set"), ("esc", "leave")):
       if x + len(key) + len(what) + 1 > w:
         break
