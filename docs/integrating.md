@@ -18,7 +18,7 @@ The command keeps one line per app in `~/.config/huemax/huemax.conf`, which can 
 
 ```ini
 # app = theme
-swarmdeck = nord
+swarmdeck = nord   # a comment may follow
 ```
 
 After editing the file yourself, run `huemax set "$(huemax current)"`. Every `huemax set` converts the apps' themes again, so they keep up with an update of huemax or an edited theme. Hooks do not run for one app.

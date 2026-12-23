@@ -124,6 +124,17 @@ class AppThemeTest(CliCase):
     os.mkdir(self.conf)
     self.assertEqual(self.run_cli("set", "nord")[0], 0)
 
+  def test_a_comment_after_the_theme_is_kept(self):
+    self.configure("  swarmdeck = 'nord'  # calm\r\n")
+    self.assertEqual(self.run_cli("set", "gruvbox-dark")[2], "")
+    self.assertEqual(self.run_cli("current", "--app", "swarmdeck")[1], "nord\n")
+    self.run_cli("set", "gruvbox-dark", "--app", "swarmdeck")
+    with open(self.conf, newline="") as f:
+      self.assertEqual(f.read(), "swarmdeck=gruvbox-dark  # calm\r\n")
+    self.configure("swarmdeck= # none\n")
+    self.assertEqual(self.run_cli("set", "nord")[2], "")
+    self.assertFalse(os.path.lexists(self.link))
+
   def test_a_failed_write_leaves_nothing_in_the_dotfiles(self):
     self.configure("# mine\n")
     with mock.patch("os.replace", side_effect=OSError("disk full")), self.assertRaises(OSError):

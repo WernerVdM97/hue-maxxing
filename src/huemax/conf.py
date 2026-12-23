@@ -1,11 +1,14 @@
 """~/.config/huemax/huemax.conf: `app = theme` lines, parsed and never run, to keep in a dotfiles repo."""
 import os
+import re
 
 from .files import write
 from .theme import ThemeError, config_dir
 
 # Those that read apps/<app>/palette.env in the state folder before current/palette.env
 APPS = ("swarmdeck",)
+# app, theme, and what follows it: a comment after a space, a carriage return
+_LINE = re.compile(r"([^=#]*)=(.*?)((?:\s+#.*)?\s*)$")
 
 
 def path():
@@ -27,11 +30,9 @@ def _lines():
 
 
 def _pair(line):
-  """(app, theme), or None for a blank line, a comment or something else."""
-  key, sep, value = line.partition("=")
-  if not sep or key.strip().startswith("#"):
-    return None
-  return key.strip().lower(), value.strip().strip("\"'")
+  """(app, theme, what follows it), or None for a blank line, a comment or something else."""
+  m = _LINE.match(line)
+  return m and (m.group(1).strip().lower(), m.group(2).strip().strip("\"'"), m.group(3))
 
 
 def read(warn):
@@ -58,7 +59,7 @@ def set_app(app, theme):
   if theme:
     line = "%s=%s" % (app, theme)
     if at:
-      new[at[-1] - len(at) + 1] = line
+      new[at[-1] - len(at) + 1] = line + _pair(old[at[-1]])[2]
     else:
       new[len(new) - (new[-1:] == [""]):] = [line, ""]
   if new == old:
