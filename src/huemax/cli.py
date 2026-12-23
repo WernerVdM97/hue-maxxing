@@ -98,9 +98,9 @@ def set_app_theme(app, name, warn=_warn):
 
 def sync_apps(warn):
   """Brings the apps' own themes in line with huemax.conf. Converted again each time: the config, a
-  theme or huemax itself may have changed."""
+  theme or huemax itself may have changed. While a line is bad no app loses its theme: it may be its line."""
   try:
-    wanted = conf.read(warn)
+    wanted, good = conf.read(warn)
   except OSError as e:
     warn(str(e))
     return
@@ -108,7 +108,7 @@ def sync_apps(warn):
     try:
       if app in wanted:
         _install(wanted[app], convert(wanted[app], lambda _: None)[1], app)
-      elif os.path.islink(_link(app)):
+      elif good and os.path.islink(_link(app)):
         os.remove(_link(app))
     except (ThemeError, OSError, UnicodeDecodeError) as e:
       warn("%s's theme was not updated: %s" % (app, e))
@@ -174,15 +174,15 @@ def overview():
   ink = (lambda s, code: "\033[%sm%s\033[0m" % (code, s)) if _colour() else (lambda s, code: s)
   _swatch(ink)
   try:
-    wanted = conf.read(_warn)
+    wanted, good = conf.read(_warn)
   except OSError as e:
     _warn(str(e))
-    wanted = {}
+    wanted, good = {}, False
   for app in conf.APPS:
     own = current_name(app)
     if own:
       _swatch(ink, app)
-    if wanted.get(app) != own:
+    if wanted.get(app) != own and (good or app in wanted):
       _warn('huemax.conf is not in effect yet for %s: huemax set "$(huemax current)"' % app)
   print()
   for command, arg, text in COMMANDS:

@@ -117,12 +117,25 @@ class AppThemeTest(CliCase):
     rc, out, err = self.run_cli("set", "gruvbox-dark")
     self.assertEqual((rc, out), (0, "gruvbox-dark (dark)\n"))
     self.assertIn("huemax.conf:1: 'theme' cannot have", err)
-    self.assertIn("huemax.conf:2: expected app = theme", err)
+    self.assertIn("huemax.conf:2: expected app = theme, not 'nonsense'", err)
     self.assertIn("swarmdeck's theme was not updated: no theme 'nope'", err)
     self.assertEqual(self.run_cli("current", "--app", "swarmdeck")[1], "nord\n")
     os.remove(self.conf)
     os.mkdir(self.conf)
     self.assertEqual(self.run_cli("set", "nord")[0], 0)
+
+  def test_while_a_line_is_bad_no_app_loses_its_theme(self):
+    self.run_cli("set", "nord", "--app", "swarmdeck")
+    for text in ("swarmdeck nord\n", "swarmdeck: nord\n", "swarmdeck=\nonebar=nord\n"):
+      self.configure(text)
+      rc, _, err = self.run_cli("set", "gruvbox-dark")
+      self.assertEqual(rc, 0)
+      self.assertIn("huemax.conf:%d: " % (text.count("\n")), err)
+      self.assertEqual(self.run_cli("current", "--app", "swarmdeck")[1], "nord\n", text)
+      # `huemax set` would not help, so the overview does not advise it
+      self.assertNotIn("not in effect", self.run_cli()[2])
+    self.assertEqual(self.run_cli("unset", "swarmdeck")[0], 0)
+    self.assertFalse(os.path.lexists(self.link))
 
   def test_a_comment_after_the_theme_is_kept(self):
     self.configure("  swarmdeck = 'nord'  # calm\r\n")

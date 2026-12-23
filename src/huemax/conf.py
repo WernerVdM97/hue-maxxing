@@ -36,8 +36,8 @@ def _pair(line):
 
 
 def read(warn):
-  """{app: theme}. A line that means nothing goes to `warn`."""
-  out = {}
+  """({app: theme}, whether all lines were good). A line that means nothing goes to `warn`."""
+  out, good = {}, True
   for n, line in enumerate(_lines(), 1):
     pair = _pair(line)
     try:
@@ -45,10 +45,11 @@ def read(warn):
         check(pair[0])
         out[pair[0]] = pair[1]
       elif line.strip() and not line.strip().startswith("#"):
-        raise ThemeError("expected app = theme")
+        raise ThemeError("expected app = theme, not %r" % line.strip())
     except ThemeError as e:
+      good = False
       warn("%s:%d: %s" % (path(), n, e))
-  return {app: theme for app, theme in out.items() if theme}
+  return {app: theme for app, theme in out.items() if theme}, good
 
 
 def set_app(app, theme):

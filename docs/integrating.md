@@ -21,7 +21,7 @@ The command keeps one line per app in `~/.config/huemax/huemax.conf`, which can 
 swarmdeck = nord   # a comment may follow
 ```
 
-After editing the file yourself, run `huemax set "$(huemax current)"`. Every `huemax set` converts the apps' themes again, so they keep up with an update of huemax or an edited theme. Hooks do not run for one app.
+After editing the file yourself, run `huemax set "$(huemax current)"`. While it has a line that huemax cannot read, no app loses its theme. Every `huemax set` converts the apps' themes again, so they keep up with an update of huemax or an edited theme. Hooks do not run for one app.
 
 swarmdeck uses its own theme for the dashboard only. Its tabs and tile sit in the tmux bar, so they stay with the current theme.
 
