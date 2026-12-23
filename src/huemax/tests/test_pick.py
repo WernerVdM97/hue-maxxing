@@ -25,7 +25,7 @@ class PickerTest(unittest.TestCase):
   def setUp(self):
     self.asked = []
     self.p = pick.Picker(pick.load(lambda problem: self.fail(problem)), "nord", self.asked.append)
-    self.names = [name for name, _ in self.p.themes]
+    self.names = [name for name, _, _ in self.p.themes]
     self.draw()
 
   def draw(self, w=120, h=40):
@@ -107,7 +107,12 @@ class PickerTest(unittest.TestCase):
         self.assertTrue(all(len(c[0]) == 1 for r in self.screen.cells for c in r))
 
   def test_no_room_for_cards_names_the_theme_below(self):
-    self.assertIn("nord", self.draw(50, 30).splitlines()[-1])
+    self.assertIn("nord dark", self.draw(50, 30).splitlines()[-1])
+
+  def test_every_card_says_light_or_dark(self):
+    self.p.themes[0] = (self.names[0], "light") + self.p.themes[0][2:]
+    out = self.draw()
+    self.assertEqual((out.count(" light \u2500"), out.count(" dark \u2500") + out.count(" dark \u2501")), (1, len(self.names) - 1))
 
   def test_a_half_shown_card_needs_a_click(self):
     self.p.pick(0)
@@ -149,7 +154,7 @@ class LoadTest(unittest.TestCase):
       with open(os.path.join(tmp, "huemax", "themes", "bad", "colors.toml"), "w") as f:
         f.write("nonsense\n")
       problems = []
-      names = [n for n, _ in pick.load(problems.append)]
+      names = [n for n, _, _ in pick.load(problems.append)]
     self.assertNotIn("bad", names)
     self.assertIn("nord", names)
     self.assertEqual(len(problems), 1)

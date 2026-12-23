@@ -37,11 +37,12 @@ def palette(mode, colours):
 
 
 def load(problem):
-  """[(name, palette)] of every theme. One that cannot be read goes to problem(text)."""
+  """[(name, mode, palette)] of every theme. One that cannot be read goes to problem(text)."""
   out = []
   for name, path in available().items():
     try:
-      out.append((name, palette(*resolve(*parse(path)))))
+      mode, colours = resolve(*parse(path))
+      out.append((name, mode, palette(mode, colours)))
     except (ThemeError, OSError, UnicodeDecodeError) as e:
       problem("%s left out: %s" % (name, e))
   return out
@@ -106,7 +107,7 @@ class Picker:
   def __init__(self, themes, current, ask, still=False):
     """ask(name) starts setting a theme; done() gets the answer. still: nothing moves by itself."""
     self.themes, self.ask, self.still = themes, ask, still
-    self.names = [name for name, _ in themes]
+    self.names = [name for name, _, _ in themes]
     self.cur = self.names.index(current) if current in self.names else -1
     self.sel, self.tab, self.top = max(0, self.cur), 0, 0
     self.t, self.changed, self.old = 1.0, -9.0, self.pal
@@ -115,7 +116,7 @@ class Picker:
 
   @property
   def pal(self):
-    return self.themes[self.sel][1]
+    return self.themes[self.sel][2]
 
   def pick(self, i):
     i = max(0, min(len(self.themes) - 1, i))
@@ -219,7 +220,7 @@ class Picker:
     x = 1
     if not side:
       x = s.put(y, x, self.names[self.sel], pal["fg"], None, True, w)
-      x = s.put(y, x + 1, "%d/%d" % (self.sel + 1, len(self.names)), pal["fg_mute"], None, False, w) + 2
+      x = s.put(y, x + 1, "%s %d/%d" % (self.themes[self.sel][1], self.sel + 1, len(self.names)), pal["fg_mute"], None, False, w) + 2
     text, colour = self.note
     if text:
       s.put(y, x, text, pal[colour], None, True, w)
@@ -241,9 +242,10 @@ class Picker:
       s.put(0, w - 3, "\u25b2", pal["fg_mute"])
     x, cw = x + 1, SIDE - 2
     for i in range(self.top, min(len(self.themes), self.top + fit + 1)):
-      (name, own), y, on = self.themes[i], self._card_y(i), i == self.sel
+      (name, mode, own), y, on = self.themes[i], self._card_y(i), i == self.sel
       s.box(y, x, CARD, cw, own["accent" if on else "surface_2"], own["bg"], heavy=on)
       s.put(y + 1, x + 2, name, own["fg" if on else "fg_dim"], None, on, x + cw - 4)
+      s.put(y + CARD - 1, x + cw - len(mode) - 4, " %s " % mode, own["fg_mute"])
       if i == self.cur:
         s.put(y + 1, x + cw - 3, "\u2713", own["ok"], None, True)
       for j, hue in enumerate(ON_CARD):

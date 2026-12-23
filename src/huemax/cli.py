@@ -17,7 +17,7 @@ APPS = (delta, eza, iterm2, pi, tmux, zsh)
 COMMANDS = (
   ("pick", "", "choose a theme with a live preview"),
   ("set", "NAME", "switch to a theme and run your hooks"),
-  ("list", "", "the themes you have, * marks the current one"),
+  ("list", "", "the themes you have, light or dark, * marks the current one"),
   ("show", "NAME", "print a theme's palette, change nothing"),
   ("current", "", "the current theme's name"),
   ("path", "", "where huemax reads and writes"),
@@ -124,17 +124,31 @@ def overview():
   name, colours = current_name(), {}
   try:
     with open(os.path.join(state_dir(), "current", "palette.env"), encoding="utf-8") as f:
-      colours = dict(line.strip().split("=", 1) for line in f if "=#" in line)
+      colours = dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
   except OSError:
     pass
+  mode = colours.pop("mode", None)
   ink = (lambda s, code: "\033[%sm%s\033[0m" % (code, s)) if _colour() else (lambda s, code: s)
   block = lambda c: ink("\u2588\u2588", "38;2;%d;%d;%d" % tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)))
   row = [block(colours[h]) for h in ("red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink") if h in colours]
-  print("  ".join([ink(name or "no theme yet", "1")] + [" ".join(row)] * (bool(row) and _colour())))
+  title = ink(name or "no theme yet", "1") + (" " + ink("(%s)" % mode, "2") if mode else "")
+  print("  ".join([title] + [" ".join(row)] * (bool(row) and _colour())))
   print()
   for command, arg, text in COMMANDS:
     call = (command + " " + arg).strip()
     print("%s %s%s  %s" % (ink("huemax", "2"), ink(call, "1"), " " * (9 - len(call)), ink(text, "2")))
+
+
+def list_themes():
+  current, user, themes = current_name(), os.path.join(config_dir(), "themes"), available()
+  for name, path in themes.items():
+    try:
+      mode = resolve(*parse(path))[0]
+    except (ThemeError, OSError, UnicodeDecodeError) as e:
+      mode = "?"
+      _warn("%s cannot be used: %s" % (name, e))
+    mark, yours = "*" if name == current else " ", "(yours)" if path.startswith(user + os.sep) else ""
+    print(("%s %-*s  %-5s  %s" % (mark, max(map(len, themes)), name, mode, yours)).rstrip())
 
 
 def version():
@@ -161,10 +175,7 @@ def main(argv):
     elif args.cmd == "pick":
       pick()
     elif args.cmd == "list":
-      cur, user = current_name(), os.path.join(config_dir(), "themes")
-      for name, path in available().items():
-        mark = "*" if name == cur else " "
-        print("%s %s%s" % (mark, name, "  (yours)" if path.startswith(user + os.sep) else ""))
+      list_themes()
     elif args.cmd == "show":
       sys.stdout.write(convert(args.name)[1]["palette.env"])
     elif args.cmd == "set":

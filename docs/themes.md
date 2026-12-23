@@ -6,7 +6,7 @@ Bundled: `catppuccin-mocha`, `nord`, `gruvbox-dark`.
 
 ## colors.toml
 
-A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. A value may also name a hue or role (`accent = "cyan"`).
+A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. Without `mode`, huemax works it out from the background. `huemax list` and `huemax pick` show it for every theme. A value may also name a hue or role (`accent = "cyan"`).
 
 | Hues | Roles |
 | --- | --- |

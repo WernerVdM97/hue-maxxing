@@ -73,8 +73,19 @@ class CliTest(unittest.TestCase):
       f.write('red = "#ff0000"\nbg = "#000000"\nfg = "#ffffff"\n')
     self.run_cli("set", "mine")
     out = self.run_cli("list")[1].splitlines()
-    self.assertIn("* mine  (yours)", out)
-    self.assertIn("  nord", out)
+    self.assertIn("* mine              dark   (yours)", out)
+    self.assertIn("  nord              dark", out)
+
+  def test_list_tags_light_themes_and_ones_it_cannot_read(self):
+    for name, text in (("paper", 'red = "#ff0000"\nbg = "#ffffff"\nfg = "#000000"\n'), ("broken", "nonsense\n")):
+      folder = os.path.join(self.config, "huemax", "themes", name)
+      os.makedirs(folder)
+      with open(os.path.join(folder, "colors.toml"), "w") as f:
+        f.write(text)
+    rc, out, err = self.run_cli("list")
+    self.assertEqual(rc, 0)
+    self.assertEqual([line.split()[:2] for line in out.splitlines() if "yours" in line], [["broken", "?"], ["paper", "light"]])
+    self.assertIn("broken cannot be used", err)
 
   def test_hooks_get_name_mode_and_palette(self):
     log = os.path.join(self.tmp.name, "log")
@@ -99,7 +110,7 @@ class CliTest(unittest.TestCase):
     self.assertIn("no theme yet", out)
     self.run_cli("set", "nord")
     out = self.run_cli()[1]
-    self.assertEqual(out.splitlines()[0], "nord")
+    self.assertEqual(out.splitlines()[0], "nord (dark)")
     for command in ("pick", "set NAME", "list", "show NAME", "current", "path"):
       self.assertIn("huemax %s " % command, out)
     self.assertNotIn("\x1b", out)
