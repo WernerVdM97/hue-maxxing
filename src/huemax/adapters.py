@@ -27,6 +27,7 @@ BASE16 = {
   "blue": ("base0d",), "purple": ("base0e",), "magenta": ("base0e",),
 }
 TABLES = {"catppuccin": CATPPUCCIN, "ansi": ANSI, "base16": BASE16}
+LABELS = {"catppuccin": "Catppuccin", "ansi": "Omarchy", "base16": "base16"}
 SURFACES = ("surface_1", "surface_2", "surface_3")
 IGNORED = {"muted"}  # a ground in Omarchy, text here
 

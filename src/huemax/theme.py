@@ -119,6 +119,11 @@ def parse(path, warn=None):
   """
   entries = _read(path)
   kind = adapters.detect(set(entries))
+  other = not kind and adapters.detect(set(entries) - {"bg", "fg"})
+  # Its `sky` would be taken for ours. The others only fail, when the file has no hue of ours.
+  if other == "catppuccin" or (other and not entries.keys() & set(HUE_NAMES)):
+    raise ThemeError("%s: bg and fg mark a file as huemax's own, but the other names are %s's; take bg and fg out" % (
+      path, adapters.LABELS[other]))
   if path.endswith(".yaml") and kind != "base16":
     raise ThemeError("%s: not a base16 scheme, it needs base00 and base05" % path)
 

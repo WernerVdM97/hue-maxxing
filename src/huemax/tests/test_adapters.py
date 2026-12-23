@@ -109,6 +109,22 @@ class AdapterTest(unittest.TestCase):
     _, values = self.parse('bg = "#000000"\nfg = "#ffffff"\nsky = "#0000ff"\nmuted = "#777777"\n')
     self.assertEqual(values, {"bg": "#000000", "fg": "#ffffff", "sky": "#0000ff", "muted": "#777777"})
 
+  def test_bg_and_fg_cannot_be_added_to_a_foreign_file(self):
+    ansi = "".join("color%d=#%06x\n" % (i, i * 0x101010) for i in range(8))
+    for text, name in ((CATPPUCCIN_MOCHA, "Catppuccin"), (ansi, "Omarchy"), (toml(GRUVBOX_HARD), "base16")):
+      with self.assertRaises(ThemeError) as e:
+        self.parse(text + "bg=#000000\nfg=#ffffff\n")
+      self.assertIn("the other names are %s's; take bg and fg out" % name, str(e.exception))
+      self.assertEqual(self.resolve(text + "bg=#000000\n")[1]["bg"], "#000000")
+
+  def test_an_omarchy_file_made_ours_with_bg_and_fg(self):
+    # How to use one before huemax could read it as it is
+    path = os.path.join(self.folder, "colors.toml")
+    with open(path, "w", encoding="utf-8") as f:
+      f.write(ROSE_PINE_4 + 'bg = "#000000"\nfg = "#ffffff"\n')
+    _, values = parse(path)
+    self.assertEqual((values["bg"], values["red"]), ("#000000", "#b4637a"))
+
   def test_omarchy(self):
     for text in (ROSE_PINE_3, ROSE_PINE_4):
       mode, c = self.resolve(text)

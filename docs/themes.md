@@ -41,8 +41,8 @@ A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. W
 | Omarchy's `colors.toml`, or plain `color0` to `color7` | a background and a foreground | `bg`, `fg`, `accent` and the hues it has. A `light.mode` file beside it counts |
 | base16 (`base00` to `base0F`, `#` optional) | `base00` and `base05` | `bg`, `fg` and eight hues. `base01` to `base03` become the surfaces if they step from `base00` towards `base05` and stop halfway; otherwise the surfaces are derived |
 
-- A file with `bg` and `fg` is always read as ours.
-- Names of ours that the format does not use itself, such as `indigo` or `on_accent`, can be added to the file and win.
+- `bg` and `fg` together mark a file as ours, so do not add both to one of these. To change the background or the text, edit the format's own key, such as `base` or `text`.
+- Other names of ours that the format does not use itself, such as `indigo` or `on_accent`, can be added to the file and win.
 - Omarchy's `muted` is a background, so it is skipped.
 
 A [base16 scheme](https://github.com/tinted-theming/schemes/tree/spec-0.11/base16) works as it is too: save its YAML as `base16.yaml` in the theme's folder. `colors.toml` wins when both are there.
