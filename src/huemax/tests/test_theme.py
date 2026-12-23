@@ -53,6 +53,8 @@ class ParseTest(unittest.TestCase):
       'red = "mauve"\n': "#rrggbb",
       'red = "#ff0000" extra\n': "unexpected",
       'mode = "dim"\n': "dark or light",
+      'mode = "dark\n': "unclosed",
+      'mode = "dark" extra\n': "unexpected",
     }
     for text, msg in bad.items():
       with self.subTest(text=text):

@@ -83,6 +83,7 @@ def available():
 
 def _read(path):
   """{key: (where, value, what follows it)} of a flat TOML file: `key = "value"` or `key = value`, `#` comments.
+  What follows is None when a quote is not closed, which only matters if the key is used.
 
   Or of a base16 scheme: the same with colons, in a `palette:` block or not. Other YAML is skipped.
   """
@@ -103,11 +104,10 @@ def _read(path):
       raise ThemeError("%s: expected key = value" % where)
     if rest[:1] in ('"', "'"):
       value, close, tail = rest[1:].partition(rest[0])
-      if not close:
-        raise ThemeError("%s: unclosed quote" % where)
     else:
       value, _, tail = rest.partition(" ")
-    entries[key] = (where, value, tail.strip())
+      close = True
+    entries[key] = (where, value, tail.strip() if close else None)
   return entries
 
 
@@ -122,10 +122,16 @@ def parse(path, warn=None):
   if path.endswith(".yaml") and kind != "base16":
     raise ThemeError("%s: not a base16 scheme, it needs base00 and base05" % path)
 
-  def colour(key):
+  def text(key):
     where, value, tail = entries[key]
+    if tail is None:
+      raise ThemeError("%s: unclosed quote" % where)
     if tail and not tail.startswith("#"):
       raise ThemeError("%s: unexpected %r after the value" % (where, tail))
+    return where, value
+
+  def colour(key):
+    where, value = text(key)
     if kind == "base16" and _HEX.match("#" + value):
       value = "#" + value
     if _HEX.match(value):
@@ -142,13 +148,13 @@ def parse(path, warn=None):
     return mode, adapters.translate(kind, set(entries), NAMES, colour)
 
   mode, values = None, {}
-  for key, (where, value, _) in entries.items():
+  for key in entries:
     if key == "mode":
-      if value not in MODES:
+      where, mode = text(key)
+      if mode not in MODES:
         raise ThemeError("%s: mode is dark or light" % where)
-      mode = value
     elif key in NAMES:
       values[key] = colour(key)
     elif warn:
-      warn("%s: unknown key %r, skipped" % (where, key))
+      warn("%s: unknown key %r, skipped" % (entries[key][0], key))
   return mode, values

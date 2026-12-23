@@ -150,6 +150,16 @@ class AdapterTest(unittest.TestCase):
       for scheme in (flat, block):
         self.assertEqual(self.resolve("\n".join(scheme) + "\n", "base16.yaml"), want, scheme[-1])
 
+  def test_a_value_over_several_lines_under_a_key_it_does_not_use(self):
+    want = self.resolve(toml(SOLARIZED_LIGHT))
+    scheme = "".join('%s: "%s"\n' % pair for pair in SOLARIZED_LIGHT.items())
+    for text in ('description: "warm,\n  and easy: on the eyes"\n', "description: 'warm,\n\n  not cold'\n"):
+      self.assertEqual(self.resolve(text + scheme, "base16.yaml"), want)
+      self.assertEqual(self.resolve(scheme + text, "base16.yaml"), want)
+    with self.assertRaises(ThemeError) as e:
+      self.parse(scheme + 'base08: "dc322f\n', "base16.yaml")
+    self.assertIn(":17: unclosed quote", str(e.exception))
+
   def test_other_yaml_is_refused(self):
     with self.assertRaises(ThemeError) as e:
       self.parse("bg: red\nfg: blue\n", "base16.yaml")
