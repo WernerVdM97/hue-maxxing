@@ -7,7 +7,7 @@ import tempfile
 
 from . import delta, eza, iterm2, pi, tmux, zsh
 from .files import write
-from .resolve import render, resolve
+from .resolve import hard_to_read, render, resolve
 from .theme import ThemeError, available, bundled_dir, config_dir, find, parse, state_dir
 
 # Apps that cannot read palette.env. Each renders a FILE in the theme's state folder; one that
@@ -33,6 +33,9 @@ def convert(name, warn=_warn):
   """(mode, {path in the theme's state folder: text})"""
   path = find(name)
   mode, colours = resolve(*parse(path, warn=warn))
+  weak = hard_to_read(colours)
+  if weak:
+    warn("low contrast: " + weak)
   files = {app.FILE: app.render(name, mode, colours) for app in APPS}
   return mode, dict(files, **{"palette.env": render(name, mode, colours)})
 
@@ -103,7 +106,7 @@ def pick():
       except (ThemeError, OSError) as e:
         mine.append(str(e))
         ok = False
-      problems.extend(mine)
+      problems.extend("%s: %s" % (name, text) for text in mine)
       return ok, mine
 
     picker.run(current_name(), apply, problems.append)

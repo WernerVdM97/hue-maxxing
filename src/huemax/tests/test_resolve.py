@@ -2,7 +2,7 @@ import math
 import unittest
 
 from huemax.colour import lightness, to_lab
-from huemax.resolve import render, resolve
+from huemax.resolve import hard_to_read, render, resolve
 from huemax.theme import HUE_NAMES, NAMES, ROLES, ThemeError, available, parse
 
 MOCHA = dict(
@@ -70,6 +70,19 @@ class ResolveTest(unittest.TestCase):
     self.assertEqual(c["info"], c["fg_dim"])
     self.assertEqual(c["on_accent"], c["bg_sunk"])
     self.assertEqual(c["muted"], c["fg_mute"])
+
+  def test_low_contrast_is_one_line(self):
+    base = {"bg": "#ffffff", "fg": "#000000", "on_accent": "#ffffff"}
+    self.assertEqual(hard_to_read(resolve(None, dict(base, red="#aa0000"))[1]), "")
+    # 4.48 and 4.54 on white, 2.85 and 3.03
+    self.assertEqual(hard_to_read(resolve(None, dict(base, red="#aa0000", fg="#777777"))[1]), "fg on bg is 4.47:1, text needs 4.5")
+    self.assertEqual(hard_to_read(resolve(None, dict(base, red="#aa0000", fg="#767676"))[1]), "")
+    self.assertEqual(hard_to_read(resolve(None, dict(base, red="#999999"))[1]), "1 of 1 accents are under 3:1 against on_accent, worst red 2.84")
+    self.assertEqual(hard_to_read(resolve(None, dict(base, red="#949494"))[1]), "")
+
+  def test_low_contrast_names_the_worst_and_counts_roles_of_their_own(self):
+    _, c = resolve(None, {"bg": "#ffffff", "fg": "#777777", "on_accent": "#000000", "red": "#cccccc", "accent": "#111111", "ok": "#222222"})
+    self.assertEqual(hard_to_read(c), "fg on bg is 4.47:1, text needs 4.5; 2 of 3 accents are under 3:1 against on_accent, worst accent 1.11, ok 1.31")
 
   def test_reference_loop(self):
     with self.assertRaises(ThemeError) as e:

@@ -87,6 +87,18 @@ class CliTest(unittest.TestCase):
     self.assertEqual([line.split()[:2] for line in out.splitlines() if "yours" in line], [["broken", "?"], ["paper", "light"]])
     self.assertIn("broken cannot be used", err)
 
+  def test_low_contrast_warns_and_the_theme_is_set_all_the_same(self):
+    folder = os.path.join(self.config, "huemax", "themes", "pale")
+    os.makedirs(folder)
+    with open(os.path.join(folder, "colors.toml"), "w") as f:
+      f.write('red = "#ffcccc"\nbg = "#ffffff"\nfg = "#aaaaaa"\n')
+    for command in ("show", "set"):
+      rc, _, err = self.run_cli(command, "pale")
+      self.assertEqual((rc, err.count("\n")), (0, 1), err)
+      self.assertIn("low contrast: fg on bg is 2.32:1", err)
+    self.assertEqual(self.run_cli("current")[1], "pale\n")
+    self.assertEqual(self.run_cli("set", "nord")[2], "")
+
   def test_hooks_get_name_mode_and_palette(self):
     log = os.path.join(self.tmp.name, "log")
     self.hook("10-exec", '#!/bin/sh\necho "exec $1 $2 $HUEMAX_PALETTE" >> %s\n' % log)

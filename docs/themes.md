@@ -22,6 +22,10 @@ A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. W
 
 `huemax show <name>` prints the result without switching to it.
 
+## Contrast
+
+`huemax show`, `set` and `pick` warn when a theme is hard to read: `fg` on `bg` under 4.5:1, or accents under 3:1 against `on_accent`, the colour of text on a filled block. It is only a warning. The third preview in `huemax pick` lists every hue's contrast with `bg`.
+
 ## Palettes from elsewhere
 
 `colors.toml` may also hold somebody else's palette, unchanged. huemax looks at the key names, translates them and derives the rest as above.

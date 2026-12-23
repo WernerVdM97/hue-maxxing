@@ -19,7 +19,7 @@ def _clamp(v):
 
 
 def to_lab(hexstr):
-  r, g, b = (_lin(int(hexstr[i:i + 2], 16) / 255) for i in (1, 3, 5))
+  r, g, b = (_lin(v / 255) for v in rgb(hexstr))
   l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
   m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
   s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
@@ -42,6 +42,16 @@ def from_lab(lab):
   )
   # int(x + 0.5) rounds halves up, as the preview's Math.round does.
   return "#" + "".join("%02x" % int(_clamp(_gam(_clamp(v))) * 255 + 0.5) for v in rgb)
+
+
+def rgb(hexstr):
+  return tuple(int(hexstr[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def contrast(a, b):
+  """WCAG's ratio of two (r, g, b), 1 to 21."""
+  low, high = sorted(sum(w * _lin(v / 255) for w, v in zip((.2126, .7152, .0722), colour)) for colour in (a, b))
+  return (high + .05) / (low + .05)
 
 
 def lightness(hexstr):

@@ -1,5 +1,5 @@
 """A parsed theme to every hue and role as hex, and that as palette.env text."""
-from .colour import lightness, mix_lab, mix_lch
+from .colour import contrast, lightness, mix_lab, mix_lch, rgb
 from .theme import HUE_NAMES, HUES, NAMES, ROLES, ThemeError
 
 # Greys a theme leaves out: t along bg -> fg in OKLab, (dark, light). Read off Catppuccin
@@ -15,6 +15,7 @@ STEPS = {
   "fg_mute": (0.59, 0.58),
   "fg_dim": (0.80, 0.79),
 }
+TEXT, ACCENT = 4.5, 3  # the least contrast before huemax warns
 ALIASES = {
   "on_accent": "bg_sunk", "accent": "orange", "ok": "green", "warn": "yellow",
   "error": "red", "info": "cyan", "muted": "fg_mute",
@@ -68,6 +69,24 @@ def resolve(mode, values):
 
   colours = {name: get(name) for name in NAMES}
   return ("dark" if is_dark() else "light"), colours
+
+
+def hard_to_read(colours):
+  """One line on text and accents with too little contrast, "" when all is well."""
+  def ratio(name, on):
+    # Cut, not rounded: 2.996 is under 3
+    return int(contrast(rgb(colours[name]), rgb(colours[on])) * 100) / 100
+
+  found = []
+  if ratio("fg", "bg") < TEXT:
+    found.append("fg on bg is %.2f:1, text needs %s" % (ratio("fg", "bg"), TEXT))
+  # A role is usually one of the hues, and one colour counts once
+  accents = {colours[name]: name for name in reversed(HUE_NAMES + ("accent", "ok", "warn", "error", "info"))}
+  weak = sorted((ratio(name, "on_accent"), name) for name in accents.values() if ratio(name, "on_accent") < ACCENT)
+  if weak:
+    found.append("%d of %d accents are under %d:1 against on_accent, worst %s" % (
+      len(weak), len(accents), ACCENT, ", ".join("%s %.2f" % (name, r) for r, name in weak[:3])))
+  return "; ".join(found)
 
 
 def render(theme, mode, colours):

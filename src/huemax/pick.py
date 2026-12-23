@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import eza, term
 from .art import Chameleon
+from .colour import contrast, rgb
 from .resolve import resolve
 from .theme import HUE_NAMES, ThemeError, available, parse
 
@@ -22,10 +23,6 @@ CARD, SIDE = 5, 29  # rows of a card, columns of the sidebar
 SMALL = (34, 12)
 CHANGE_S, LICK_S = .55, .42
 UPPER, LOWER = "\u2580", "\u2584"
-
-
-def rgb(colour):
-  return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
 
 
 def palette(mode, colours):
@@ -46,14 +43,6 @@ def load(problem):
     except (ThemeError, OSError, UnicodeDecodeError) as e:
       problem("%s left out: %s" % (name, e))
   return out
-
-
-def contrast(a, b):
-  def light(colour):
-    r, g, b = (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in (c / 255 for c in colour))
-    return .2126 * r + .7152 * g + .0722 * b
-  low, high = sorted((light(a), light(b)))
-  return (high + .05) / (low + .05)
 
 
 class Screen:
