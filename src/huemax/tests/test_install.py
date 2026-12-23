@@ -95,6 +95,19 @@ class InstallTest(unittest.TestCase):
     self.assertIn("kept      gruvbox-dark", out)
     self.assertTrue(os.path.isfile(self.state + "/current/eza/theme.yml"))
 
+  def test_upgrade_converts_the_themes_of_single_apps_again(self):
+    self.install()
+    self.huemax("set", "nord", "--app", "swarmdeck")
+    palette = self.state + "/apps/swarmdeck/palette.env"
+    with open(palette, "w") as f:
+      f.write("from an older version\n")
+    self.assertEqual(self.install()[0], 0)
+    with open(palette) as f:
+      self.assertIn("huemax theme nord", f.read())
+    self.install("--uninstall")
+    self.assertFalse(os.path.exists(self.state))
+    self.assertTrue(os.path.isfile(self.home + "/.config/huemax/huemax.conf"))
+
   def test_a_clone_is_linked(self):
     rc, out, err = self.install(tar=False)
     self.assertEqual(rc, 0, err)

@@ -184,9 +184,12 @@ class TerminalTest(unittest.TestCase):
       f.write("cat\necho loud hook $1\n")  # reads stdin, which must not be the picker's
     env = dict(os.environ, TERM="xterm-256color", XDG_CONFIG_HOME=os.path.join(tmp.name, "config"), XDG_STATE_HOME=os.path.join(tmp.name, "state"))
     env.pop("SSH_CONNECTION", None)
+    self.env = env
+
+  def start(self, *args):
     self.pid, self.fd = pty.fork()
     if not self.pid:
-      os.execve(sys.executable, [sys.executable, BIN, "pick"], env)
+      os.execve(sys.executable, [sys.executable, BIN, "pick"] + list(args), self.env)
     self.addCleanup(self.close)
     fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
     os.kill(self.pid, signal.SIGWINCH)
@@ -214,7 +217,26 @@ class TerminalTest(unittest.TestCase):
         self.out += re.sub(r"\x1b\[[\d;]*[Hm]", "", got.decode("utf-8", "replace"))
     self.fail("waited for %r in %r" % (until, self.out[-1500:]))
 
+  def test_pick_for_one_app(self):
+    self.start("--app", "swarmdeck")
+    self.read("themes for swarmdeck")
+    self.read("enter")
+    os.write(self.fd, b"\x1b[B\r")
+    self.read("is set for swarmdeck")
+    os.write(self.fd, b"q")
+    self.read()
+    _, status = os.waitpid(self.pid, 0)
+    self.pid = 0
+    self.assertEqual(status, 0)
+    left = self.out.split("\x1b[?1049l")[1]
+    self.assertIn("swarmdeck: catppuccin-latte (light)", left)
+    self.assertNotIn("loud hook", self.out)
+    state = os.path.join(self.tmp, "state", "huemax")
+    self.assertEqual(os.path.basename(os.readlink(os.path.join(state, "apps", "swarmdeck"))), "catppuccin-latte")
+    self.assertFalse(os.path.lexists(os.path.join(state, "current")))
+
   def test_pick_set_and_leave(self):
+    self.start()
     self.read("enter")
     os.write(self.fd, b"\x1b[B\r")
     self.read("is set")

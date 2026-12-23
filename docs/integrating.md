@@ -4,6 +4,29 @@
 
 Tools read `~/.local/state/huemax/current/palette.env` (`$XDG_STATE_HOME/huemax/current/palette.env`): `mode=dark|light` on the first line, then one `name=#rrggbb` per line for all 16 hues and 17 roles ([themes.md](themes.md)). Parse it, never source it. A tool without the file should fall back to a built-in palette.
 
+## One app on its own theme
+
+An app can use another theme than the rest of the system. For now that is only [swarmdeck](https://github.com/WernerVdM97/swarmdeck).
+
+| | |
+| --- | --- |
+| `huemax set nord --app swarmdeck` | gives it its own theme; `huemax pick --app swarmdeck` does it with a preview |
+| `huemax current --app swarmdeck` | prints that theme; fails when it has none |
+| `huemax unset swarmdeck` | lets it follow the current theme again |
+
+The command keeps one line per app in `~/.config/huemax/huemax.conf`, which can live in a dotfiles repo (a symlink stays one):
+
+```ini
+# app = theme
+swarmdeck = nord
+```
+
+After editing the file yourself, run `huemax set "$(huemax current)"`. Every `huemax set` converts the apps' themes again, so they keep up with an update of huemax or an edited theme. Hooks do not run for one app.
+
+swarmdeck uses its own theme for the dashboard only. Its tabs and tile sit in the tmux bar, so they stay with the current theme.
+
+To support this in a tool of yours, look for `apps/<tool>/palette.env` in the state folder before `current/palette.env`, and add its name to `APPS` in `src/huemax/conf.py`.
+
 ## eza
 
 [eza](https://github.com/eza-community/eza) cannot read the palette, so `huemax set` also writes its `theme.yml`. Point eza at it from your shell's startup file:

@@ -13,7 +13,9 @@ Tick items rather than renumbering.
 - [x] Light themes: no bundled one yet (Catppuccin Latte first), and pastel accents that fail 3:1 against `on_accent`
 
 - [ ] `huemax doctor`: list the apps huemax knows that are installed here and say which do not follow the current theme, with the fix. Read-only. What to look at: pi's `theme` setting, `EZA_CONFIG_DIR`, a `palette=` line in nocap, swarmdeck and lidless, `@onebar_palette`, git's include for delta, iTerm2's default profile, a leftover `50-onebar` hook
-- [ ] `~/.config/huemax/huemax.conf`, to keep in a dotfiles repo: `theme=nord` for a machine that has none yet, and `<app>=<theme>` to give one app a different theme. Generated files (delta, eza, iTerm2, pi, tmux, zsh) can take it straight away; onebar, nocap, swarmdeck and lidless read `current/palette.env`, so they need a path of their own to look at first
+- [x] `<app>=<theme>` in `~/.config/huemax/huemax.conf` gives one app a different theme: swarmdeck
+- [ ] The same for onebar, nocap, lidless and over9k: each reads `apps/<app>/palette.env` before `current/palette.env`, and joins `APPS` in `src/huemax/conf.py`. And for the generated files (delta, eza, iTerm2, pi, tmux, zsh): `apps/<app>/` already holds them, but the apps are pointed at `current/`
+- [ ] `theme=nord` in `huemax.conf`, for a machine that has no theme yet
 
 ## Build
 

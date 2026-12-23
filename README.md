@@ -65,9 +65,10 @@ You start on Catppuccin Mocha. Nord, Gruvbox Dark and two light ones, Catppuccin
 | `huemax show nord` | print a palette, change nothing |
 | `huemax set nord` | switch to it and run your hooks |
 | `huemax current` | what you are on now |
+| `huemax set nord --app swarmdeck` | [one app](docs/integrating.md#one-app-on-its-own-theme) on another theme; `huemax unset swarmdeck` undoes it |
 | `huemax path` | where everything lives |
 
-On its own, `huemax` shows the current theme and these commands.
+On its own, `huemax` shows the current theme, any app with its own, and these commands.
 
 <p align="center">
 <img src="docs/assets/picker.webp" alt="huemax pick: a pixel chameleon changes from Catppuccin Mocha to Gruvbox to Nord as the themes are browsed, and grabs the chosen one with its tongue" width="100%">
@@ -114,7 +115,7 @@ Then `huemax set midnight`. Every other colour is mixed from the ones you gave. 
 
 | | |
 | --- | --- |
-| 👾 [swarmdeck](https://github.com/WernerVdM97/swarmdeck) | the dashboard for your agents; follows on its next frame |
+| 👾 [swarmdeck](https://github.com/WernerVdM97/swarmdeck) | the dashboard for your agents; follows on its next frame, or has [its own theme](docs/integrating.md#one-app-on-its-own-theme) |
 | 🧢 [nocap](https://github.com/WernerVdM97/nocap) | the Claude Code statusline; follows on its next draw |
 | 💍 [tmux-onebar](https://github.com/WernerVdM97/tmux-onebar) | the tmux bar; follows by itself, and so can [the rest of tmux](docs/integrating.md#tmux) |
 | 📁 [eza](https://github.com/eza-community/eza) | the `ls` replacement; follows on its next run, after [two lines of shell](docs/integrating.md#eza) |

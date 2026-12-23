@@ -9,7 +9,7 @@ from unittest import mock
 from huemax.cli import main
 
 
-class CliTest(unittest.TestCase):
+class CliCase(unittest.TestCase):
   def setUp(self):
     self.tmp = tempfile.TemporaryDirectory()
     self.addCleanup(self.tmp.cleanup)
@@ -36,6 +36,8 @@ class CliTest(unittest.TestCase):
       os.chmod(path, stat.S_IRWXU)
     return path
 
+
+class CliTest(CliCase):
   def test_show_changes_nothing(self):
     rc, out, _ = self.run_cli("show", "nord")
     self.assertEqual(rc, 0)

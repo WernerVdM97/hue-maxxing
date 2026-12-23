@@ -94,9 +94,11 @@ class Screen:
 
 
 class Picker:
-  def __init__(self, themes, current, ask, still=False):
-    """ask(name) starts setting a theme; done() gets the answer. still: nothing moves by itself."""
+  def __init__(self, themes, current, ask, still=False, app=None):
+    """ask(name) starts setting a theme; done() gets the answer. still: nothing moves by itself.
+    app: the one the theme is for."""
     self.themes, self.ask, self.still = themes, ask, still
+    self.whose = " for " + app if app else ""
     self.names = [name for name, _, _ in themes]
     self.cur = self.names.index(current) if current in self.names else -1
     self.sel, self.tab, self.top = max(0, self.cur), 0, 0
@@ -123,7 +125,7 @@ class Picker:
   def done(self, name, ok, problems):
     if ok:
       self.cur = self.names.index(name)
-      self.note = (", ".join(["%s is set" % name] + problems), "warn" if problems else "ok")
+      self.note = (", ".join(["%s is set%s" % (name, self.whose)] + problems), "warn" if problems else "ok")
     else:
       self.note = ("%s is not set: %s" % (name, ", ".join(problems)), "error")
 
@@ -230,7 +232,7 @@ class Picker:
   def _cards(self, s, x, w, h, pal):
     fit = max(1, (h - 1) // CARD)
     self.top = max(self.sel - fit + 1, min(self.top, self.sel, max(0, len(self.themes) - fit)))
-    s.put(0, x + 1, "%d themes" % len(self.themes), pal["fg_mute"])
+    s.put(0, x + 1, "%d themes%s" % (len(self.themes), self.whose), pal["fg_mute"], None, False, w - 4)
     if self.top:
       s.put(0, w - 3, "\u25b2", pal["fg_mute"])
     x, cw = x + 1, SIDE - 2
@@ -418,7 +420,7 @@ def paint(new, old):
   return "".join(out)
 
 
-def run(current, apply, problem):
+def run(current, apply, problem, whose=None):
   """Until the user leaves. apply(name) sets a theme and gives (ok, [problems])."""
   themes, answers = load(problem), queue.Queue()
   still = bool(os.environ.get("SSH_CONNECTION"))  # 70 kB a second is a lot for a phone
@@ -427,7 +429,7 @@ def run(current, apply, problem):
       answers.put((name,) + apply(name))
       t.wake()
 
-    app = Picker(themes, current, lambda name: pool.submit(work, name), still)
+    app = Picker(themes, current, lambda name: pool.submit(work, name), still, whose)
     start, size, last = time.monotonic(), None, None
     while True:
       while not answers.empty():

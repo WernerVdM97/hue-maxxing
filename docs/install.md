@@ -32,12 +32,14 @@ links the clone instead of downloading, so `git pull` is the update.
 | `<install>/themes/<name>/` | bundled themes | this repo |
 | `~/.config/huemax/themes/<name>/` | your themes; same name as a bundled one wins | you |
 | `~/.config/huemax/hooks/theme-set.d/*` | your [hooks](integrating.md#hooks) | you |
+| `~/.config/huemax/huemax.conf` | which [apps have their own theme](integrating.md#one-app-on-its-own-theme) | you, and `huemax set --app` |
 | `~/.local/state/huemax/themes/<name>/palette.env` | a converted theme | huemax |
 | `~/.local/state/huemax/themes/<name>/eza/theme.yml` | the same theme for [eza](integrating.md#eza) | huemax |
 | `~/.local/state/huemax/themes/<name>/{delta,tmux,zsh}/` | the same theme for [delta](integrating.md#delta), [tmux](integrating.md#tmux) and [zsh](integrating.md#zsh-syntax-highlighting) | huemax |
 | `~/Library/Application Support/iTerm2/DynamicProfiles/huemax.json` | the current theme for [iTerm2](integrating.md#iterm2), if you have it | huemax |
 | `~/.pi/agent/themes/huemax.json` | the current theme for [pi](integrating.md#pi), if you have pi | huemax |
 | `~/.local/state/huemax/current` | symlink to the current theme's folder | huemax |
+| `~/.local/state/huemax/apps/<app>` | the same for an app with its own theme | huemax |
 
 `huemax path` prints these for your machine. `~/.config/huemax/` is optional. The state folder is machine-local: never stow or commit it. Both follow `XDG_CONFIG_HOME` and `XDG_STATE_HOME`.
 
