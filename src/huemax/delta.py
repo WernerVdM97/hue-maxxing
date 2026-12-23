@@ -5,7 +5,8 @@ FILE = "delta/huemax.gitconfig"
 
 # delta takes a syntax theme by name only, from the list built into it. Any other theme gets
 # "ansi", which is the terminal's 16 colours.
-SYNTAX = {"catppuccin-mocha": "Catppuccin Mocha", "nord": "Nord", "gruvbox-dark": "gruvbox-dark"}
+SYNTAX = {"catppuccin-mocha": "Catppuccin Mocha", "catppuccin-latte": "Catppuccin Latte",
+          "catppuccin-flatwhite": "Catppuccin Latte", "nord": "Nord", "gruvbox-dark": "gruvbox-dark"}
 
 
 def render(theme, mode, colours):

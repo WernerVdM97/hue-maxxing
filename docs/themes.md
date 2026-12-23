@@ -2,7 +2,12 @@
 
 One folder per theme, with the palette in `colors.toml` (or [`base16.yaml`](#palettes-from-elsewhere)). The folder leaves room for wallpapers, a preview image and app-specific files later. Yours go in `~/.config/huemax/themes/<name>/`.
 
-Bundled: `catppuccin-mocha`, `nord`, `gruvbox-dark`.
+Bundled:
+
+| | |
+| --- | --- |
+| dark | `catppuccin-mocha`, `nord`, `gruvbox-dark` |
+| light | `catppuccin-latte` in its official colours, and `catppuccin-flatwhite`, our own version of it with accents dark enough to read |
 
 ## colors.toml
 
@@ -24,7 +29,7 @@ A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. W
 
 ## Contrast
 
-`huemax show`, `set` and `pick` warn when a theme is hard to read: `fg` on `bg` under 4.5:1, or accents under 3:1 against `on_accent`, the colour of text on a filled block. It is only a warning. The third preview in `huemax pick` lists every hue's contrast with `bg`.
+`huemax show`, `set` and `pick` warn when a theme is hard to read: `fg` on `bg` under 4.5:1, or accents under 3:1 against `on_accent`, the colour of text on a filled block. It is only a warning, and `catppuccin-latte` gets one: 13 of its 16 hues are too pale. The third preview in `huemax pick` lists every hue's contrast with `bg`.
 
 ## Palettes from elsewhere
 

@@ -110,9 +110,8 @@ class PickerTest(unittest.TestCase):
     self.assertIn("nord dark", self.draw(50, 30).splitlines()[-1])
 
   def test_every_card_says_light_or_dark(self):
-    self.p.themes[0] = (self.names[0], "light") + self.p.themes[0][2:]
     out = self.draw()
-    self.assertEqual((out.count(" light \u2500"), out.count(" dark \u2500") + out.count(" dark \u2501")), (1, len(self.names) - 1))
+    self.assertEqual((out.count(" light \u2500"), out.count(" dark \u2500") + out.count(" dark \u2501")), (2, len(self.names) - 2))
 
   def test_a_half_shown_card_needs_a_click(self):
     self.p.pick(0)
@@ -216,7 +215,9 @@ class TerminalTest(unittest.TestCase):
     left = self.out.split("\x1b[?1049l")[1]
     link = os.readlink(os.path.join(self.tmp, "state", "huemax", "current"))
     self.assertIn("loud hook %s" % os.path.basename(link), left)
-    self.assertIn("%s (dark)" % os.path.basename(link), left)
+    self.assertEqual(os.path.basename(link), "catppuccin-latte")
+    self.assertIn("catppuccin-latte: low contrast", left)
+    self.assertIn("catppuccin-latte (light)", left)
 
 
 if __name__ == "__main__":

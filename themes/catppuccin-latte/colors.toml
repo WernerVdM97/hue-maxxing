@@ -1,0 +1,32 @@
+# Catppuccin Latte, https://catppuccin.com/palette
+# Comments name the Catppuccin colour. No amber, lime or magenta: huemax derives them.
+# Most of its accents are pale for text on or under them; catppuccin-flatwhite has darker ones.
+
+mode = "light"
+
+red = "#d20f39"     # red
+coral = "#dd7878"   # flamingo
+orange = "#fe640b"  # peach
+yellow = "#df8e1d"  # yellow
+green = "#40a02b"   # green
+teal = "#179299"    # teal
+cyan = "#04a5e5"    # sky
+sky = "#209fb5"     # sapphire
+blue = "#1e66f5"    # blue
+indigo = "#7287fd"  # lavender
+purple = "#8839ef"  # mauve
+pink = "#ea76cb"    # pink
+rose = "#e64553"    # maroon
+
+bg_sunk = "#e6e9ef"    # mantle
+bg = "#eff1f5"         # base
+surface_1 = "#ccd0da"  # surface0
+surface_2 = "#bcc0cc"  # surface1
+surface_3 = "#acb0be"  # surface2
+border = "#9ca0b0"     # overlay0
+fg = "#4c4f69"         # text
+fg_dim = "#6c6f85"     # subtext0
+fg_mute = "#8c8fa1"    # overlay1
+fg_faint = "#9ca0b0"   # overlay0
+on_accent = "#dce0e8"  # crust
+info = "sky"

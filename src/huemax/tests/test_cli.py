@@ -72,9 +72,9 @@ class CliTest(unittest.TestCase):
     with open(os.path.join(mine, "colors.toml"), "w") as f:
       f.write('red = "#ff0000"\nbg = "#000000"\nfg = "#ffffff"\n')
     self.run_cli("set", "mine")
-    out = self.run_cli("list")[1].splitlines()
-    self.assertIn("* mine              dark   (yours)", out)
-    self.assertIn("  nord              dark", out)
+    out = [" ".join(line.split()) for line in self.run_cli("list")[1].splitlines()]
+    self.assertIn("* mine dark (yours)", out)
+    self.assertIn("nord dark", out)
 
   def test_list_tags_light_themes_and_ones_it_cannot_read(self):
     for name, text in (("paper", 'red = "#ff0000"\nbg = "#ffffff"\nfg = "#000000"\n'), ("broken", "nonsense\n")):

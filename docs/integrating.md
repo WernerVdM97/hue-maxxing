@@ -53,7 +53,7 @@ Open shells keep their colours until they source it again.
   features = huemax
 ```
 
-delta only knows the syntax themes built into it. The bundled huemax themes use the one of the same name; with your own theme the code takes the terminal's 16 colours.
+delta only knows the syntax themes built into it. The bundled huemax themes use the one of the same name (`catppuccin-flatwhite` uses Latte's); with your own theme the code takes the terminal's 16 colours.
 
 ## iTerm2
 

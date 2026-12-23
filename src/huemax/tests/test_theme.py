@@ -73,7 +73,7 @@ class SearchPathTest(unittest.TestCase):
     self.user = os.path.join(self.tmp.name, "config", "huemax", "themes")
 
   def test_bundled(self):
-    self.assertEqual(sorted(available()), ["catppuccin-mocha", "gruvbox-dark", "nord"])
+    self.assertEqual(sorted(available()), ["catppuccin-flatwhite", "catppuccin-latte", "catppuccin-mocha", "gruvbox-dark", "nord"])
 
   def test_user_theme_wins(self):
     mine = write(self.user, "nord", 'red = "#ff0000"\n')

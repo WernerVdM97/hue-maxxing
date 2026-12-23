@@ -1,0 +1,35 @@
+# Catppuccin Flatwhite: Catppuccin Latte with every accent dark enough to read.
+# Each hue keeps its OKLab a and b and loses lightness until it is 3:1 against on_accent. red, blue
+# and purple are Latte's own. amber, lime and magenta are given, as mixes would fall under 3:1.
+
+mode = "light"
+
+red = "#d20f39"
+coral = "#c46263"
+orange = "#e34b00"
+amber = "#d05e00"
+yellow = "#bb6c00"
+lime = "#908000"
+green = "#319219"
+teal = "#0b8d94"
+cyan = "#0087c6"
+sky = "#008ca2"
+blue = "#1e66f5"
+indigo = "#6275ea"
+purple = "#8839ef"
+magenta = "#b951d8"
+pink = "#c655aa"
+rose = "#e54452"
+
+bg_sunk = "#e6e9ef"
+bg = "#eff1f5"
+surface_1 = "#ccd0da"
+surface_2 = "#bcc0cc"
+surface_3 = "#acb0be"
+border = "#9ca0b0"
+fg = "#4c4f69"
+fg_dim = "#6c6f85"
+fg_mute = "#7b7e90"  # darker too
+fg_faint = "#9ca0b0"
+on_accent = "#dce0e8"
+info = "sky"

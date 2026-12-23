@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from huemax.colour import lightness, to_lab
+from huemax.colour import contrast, lightness, rgb, to_lab
 from huemax.resolve import hard_to_read, render, resolve
 from huemax.theme import HUE_NAMES, NAMES, ROLES, ThemeError, available, parse
 
@@ -26,7 +26,22 @@ class ResolveTest(unittest.TestCase):
         mode, colours = resolve(*parse(path))
         self.assertEqual(list(colours), list(NAMES))
         self.assertTrue(all(len(v) == 7 and v.startswith("#") for v in colours.values()))
-        self.assertEqual(mode, "dark")
+        self.assertEqual(mode, "light" if name in ("catppuccin-latte", "catppuccin-flatwhite") else "dark")
+
+  def test_only_official_latte_is_hard_to_read(self):
+    weak = {name: hard_to_read(resolve(*parse(path))[1]) for name, path in available().items()}
+    self.assertIn("13 of 16", weak.pop("catppuccin-latte"))
+    self.assertEqual(set(weak.values()), {""})
+
+  def test_flatwhite_differs_from_latte_in_accents_and_muted_text_only(self):
+    latte, flat = (resolve(*parse(available()["catppuccin-" + name]))[1] for name in ("latte", "flatwhite"))
+    changed = {name for name in ROLES if latte[name] != flat[name]}
+    self.assertEqual(changed, {"fg_mute", "muted", "accent", "ok", "warn", "info"})
+    self.assertGreaterEqual(contrast(rgb(flat["fg_mute"]), rgb(flat["on_accent"])), 3)
+    for name in HUE_NAMES:
+      (_, *was), (_, *now) = to_lab(latte[name]), to_lab(flat[name])
+      self.assertLess(math.dist(was, now), .02, name)
+      self.assertLessEqual(lightness(flat[name]), lightness(latte[name]), name)
 
   def test_given_values_are_kept(self):
     _, values = parse(available()["gruvbox-dark"])

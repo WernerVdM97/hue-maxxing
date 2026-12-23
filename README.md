@@ -54,14 +54,14 @@ Give it a background, a foreground and one hue. It works out the rest.
 curl -fsSL https://raw.githubusercontent.com/WernerVdM97/hue-maxxing/main/install.sh | bash
 ```
 
-You start on Catppuccin Mocha. Installing from a clone, picking another first theme, and uninstalling: [docs/install.md](docs/install.md).
+You start on Catppuccin Mocha. Nord, Gruvbox Dark and two light ones, Catppuccin Latte and Flatwhite, come with it. Installing from a clone, picking another first theme, and uninstalling: [docs/install.md](docs/install.md).
 
 ## Use
 
 | | |
 | --- | --- |
 | `huemax pick` | choose with a live preview |
-| `huemax list` | the themes you have; `*` marks the current one |
+| `huemax list` | the themes you have, light or dark; `*` marks the current one |
 | `huemax show nord` | print a palette, change nothing |
 | `huemax set nord` | switch to it and run your hooks |
 | `huemax current` | what you are on now |
@@ -102,12 +102,12 @@ orange = "#ff9e64"
 accent = "blue"
 ```
 
-Then `huemax set midnight`. Every other colour is mixed from the ones you gave. The full format: [docs/themes.md](docs/themes.md).
+Then `huemax set midnight`. Every other colour is mixed from the ones you gave. An Omarchy theme, a Catppuccin palette or a base16 scheme works there as it is. The full format: [docs/themes.md](docs/themes.md).
 
 <p align="center">
-<img src="docs/assets/palette.png" alt="Sixteen hues and ten greys for each bundled theme: Catppuccin Mocha, Nord and Gruvbox Dark" width="100%">
+<img src="docs/assets/palette.png" alt="Sixteen hues and ten greys for each dark bundled theme: Catppuccin Mocha, Nord and Gruvbox Dark" width="100%">
 <br>
-<sub>The three bundled themes. Same names in each, so a tool asks for <code>green</code> and gets the right one.</sub>
+<sub>The three dark bundled themes. Same names in each, so a tool asks for <code>green</code> and gets the right one.</sub>
 </p>
 
 ## Works with
@@ -129,7 +129,7 @@ Then `huemax set midnight`. Every other colour is mixed from the ones you gave. 
 | | |
 | --- | --- |
 | [Install](docs/install.md) | installer options, clone, uninstall, where files live |
-| [Themes](docs/themes.md) | the format, all 33 names, how gaps are filled |
+| [Themes](docs/themes.md) | the format, all 33 names, how gaps are filled, palettes from elsewhere |
 | [Integrating](docs/integrating.md) | reading the palette, hooks |
 
 ## Licence
