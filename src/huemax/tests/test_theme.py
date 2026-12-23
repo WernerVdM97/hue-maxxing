@@ -6,8 +6,8 @@ from unittest import mock
 from huemax.theme import HUES, NAMES, ROLES, ThemeError, available, find, parse
 
 
-def write(folder, name, text):
-  path = os.path.join(folder, name, "colors.toml")
+def write(folder, name, text, file="colors.toml"):
+  path = os.path.join(folder, name, file)
   os.makedirs(os.path.dirname(path), exist_ok=True)
   with open(path, "w", encoding="utf-8") as f:
     f.write(text)
@@ -81,6 +81,12 @@ class SearchPathTest(unittest.TestCase):
     self.assertEqual(find("nord"), mine)
     self.assertEqual(available()["nord"], mine)
     self.assertIn("mine", available())
+
+  def test_a_scheme_file_counts_when_there_is_no_colors_toml(self):
+    scheme = write(self.user, "mine", "", "base16.yaml")
+    self.assertEqual((find("mine"), available()["mine"]), (scheme, scheme))
+    toml = write(self.user, "mine", "")
+    self.assertEqual((find("mine"), available()["mine"]), (toml, toml))
 
   def test_bad_names(self):
     for name in ("../nord", "Nord", "", ".hidden", "a/b"):

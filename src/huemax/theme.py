@@ -19,6 +19,7 @@ ROLES = (
 )
 NAMES = HUE_NAMES + ROLES
 MODES = ("dark", "light")
+FILES = ("colors.toml", "base16.yaml")  # in a theme's folder, first match wins
 
 THEME_NAME = re.compile(r"^[a-z0-9][a-z0-9._+-]*$")
 _KEY = re.compile(r"^[a-z][a-z0-9_-]*$")
@@ -51,18 +52,22 @@ def search_path():
   return [os.path.join(config_dir(), "themes"), bundled_dir()]
 
 
+def _file(folder):
+  return next((path for path in (os.path.join(folder, name) for name in FILES) if os.path.isfile(path)), None)
+
+
 def find(name):
   if not THEME_NAME.match(name):
     raise ThemeError("not a theme name: %r" % name)
   for root in search_path():
-    path = os.path.join(root, name, "colors.toml")
-    if os.path.isfile(path):
+    path = _file(os.path.join(root, name))
+    if path:
       return path
   raise ThemeError("no theme %r in %s" % (name, " or ".join(search_path())))
 
 
 def available():
-  """{name: colors.toml path}, user themes shadowing bundled ones."""
+  """{name: path of its file}, user themes shadowing bundled ones."""
   found = {}
   for root in reversed(search_path()):
     try:
@@ -70,14 +75,18 @@ def available():
     except OSError:
       continue
     for name in entries:
-      path = os.path.join(root, name, "colors.toml")
-      if THEME_NAME.match(name) and os.path.isfile(path):
+      path = _file(os.path.join(root, name))
+      if THEME_NAME.match(name) and path:
         found[name] = path
   return dict(sorted(found.items()))
 
 
 def _read(path):
-  """{key: (where, value, what follows it)} of a flat TOML file: `key = "value"` or `key = value`, `#` comments."""
+  """{key: (where, value, what follows it)} of a flat TOML file: `key = "value"` or `key = value`, `#` comments.
+
+  Or of a base16 scheme: the same with colons, in a `palette:` block or not. Other YAML is skipped.
+  """
+  yaml = path.endswith(".yaml")
   with open(path, encoding="utf-8") as f:
     lines = f.read().splitlines()
   entries = {}
@@ -86,9 +95,11 @@ def _read(path):
     if not line or line.startswith("#"):
       continue
     where = "%s:%d" % (path, n)
-    key, sep, rest = line.partition("=")
+    key, sep, rest = line.partition(":" if yaml else "=")
     key, rest = key.strip().lower(), rest.strip()
     if not sep or not _KEY.match(key):
+      if yaml:
+        continue
       raise ThemeError("%s: expected key = value" % where)
     if rest[:1] in ('"', "'"):
       value, close, tail = rest[1:].partition(rest[0])
@@ -108,6 +119,8 @@ def parse(path, warn=None):
   """
   entries = _read(path)
   kind = adapters.detect(set(entries))
+  if path.endswith(".yaml") and kind != "base16":
+    raise ThemeError("%s: not a base16 scheme, it needs base00 and base05" % path)
 
   def colour(key):
     where, value, tail = entries[key]

@@ -84,14 +84,14 @@ class AdapterTest(unittest.TestCase):
     self.addCleanup(tmp.cleanup)
     self.folder = tmp.name
 
-  def parse(self, text):
-    path = os.path.join(self.folder, "colors.toml")
+  def parse(self, text, name="colors.toml"):
+    path = os.path.join(self.folder, name)
     with open(path, "w", encoding="utf-8") as f:
       f.write(text)
     return parse(path, warn=lambda msg: self.fail(msg))
 
-  def resolve(self, text):
-    mode, colours = resolve(*self.parse(text))
+  def resolve(self, text, name="colors.toml"):
+    mode, colours = resolve(*self.parse(text, name))
     self.assertEqual(list(colours), list(NAMES))
     return mode, colours
 
@@ -140,6 +140,20 @@ class AdapterTest(unittest.TestCase):
     self.assertNotIn(c["surface_2"], ("#93a1a1", "#839496"))  # its text greys
     _, c = self.resolve(toml(dict(GRUVBOX_HARD, base01="101010")))
     self.assertNotEqual(c["surface_1"], "#101010")
+
+  def test_base16_scheme_files(self):
+    want = self.resolve(toml(SOLARIZED_LIGHT))
+    for sign, quote in (("#", '"'), ("", '"'), ("", "'"), ("#", ""), ("", "")):
+      lines = ["%s: %s%s%s%s # note" % (key, quote, sign, value, quote) for key, value in SOLARIZED_LIGHT.items()]
+      flat = ['scheme: "Solarized Light"', "author: Ethan Schoonover (http://ethanschoonover.com/solarized)"] + lines
+      block = ["---", 'system: "base16"', "tags:", "  - warm", 'variant: "light"', "palette:"] + ["  " + line for line in lines]
+      for scheme in (flat, block):
+        self.assertEqual(self.resolve("\n".join(scheme) + "\n", "base16.yaml"), want, scheme[-1])
+
+  def test_other_yaml_is_refused(self):
+    with self.assertRaises(ThemeError) as e:
+      self.parse("bg: red\nfg: blue\n", "base16.yaml")
+    self.assertIn("not a base16 scheme", str(e.exception))
 
   def test_a_bad_colour_names_its_line(self):
     for text in ('base00 = "#000000"\nbase05 = "white"\n', "base=#000000\ntext=#fff\n"):

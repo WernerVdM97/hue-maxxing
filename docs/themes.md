@@ -1,6 +1,6 @@
 # Themes
 
-One folder per theme, with the palette in `colors.toml`. The folder leaves room for wallpapers, a preview image and app-specific files later. Yours go in `~/.config/huemax/themes/<name>/`.
+One folder per theme, with the palette in `colors.toml` (or [`base16.yaml`](#palettes-from-elsewhere)). The folder leaves room for wallpapers, a preview image and app-specific files later. Yours go in `~/.config/huemax/themes/<name>/`.
 
 Bundled: `catppuccin-mocha`, `nord`, `gruvbox-dark`.
 
@@ -36,10 +36,12 @@ A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. W
 - Names of ours that the format does not use itself, such as `indigo` or `on_accent`, can be added to the file and win.
 - Omarchy's `muted` is a background, so it is skipped.
 
-So an Omarchy theme works as it is:
+A [base16 scheme](https://github.com/tinted-theming/schemes/tree/spec-0.11/base16) works as it is too: save its YAML as `base16.yaml` in the theme's folder. `colors.toml` wins when both are there.
 
 ```sh
-mkdir -p ~/.config/huemax/themes/rose-pine
-curl -fsSL -o ~/.config/huemax/themes/rose-pine/colors.toml https://raw.githubusercontent.com/basecamp/omarchy/master/themes/rose-pine/colors.toml
-huemax set rose-pine
+themes=~/.config/huemax/themes
+mkdir -p $themes/rose-pine-omarchy $themes/solarized-light
+curl -fsSL -o $themes/rose-pine-omarchy/colors.toml https://raw.githubusercontent.com/basecamp/omarchy/master/themes/rose-pine/colors.toml
+curl -fsSL -o $themes/solarized-light/base16.yaml https://raw.githubusercontent.com/tinted-theming/schemes/spec-0.11/base16/solarized-light.yaml
+huemax pick
 ```
