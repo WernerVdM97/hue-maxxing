@@ -1,6 +1,8 @@
 import os
+from unittest import mock
 
 from huemax import conf
+from huemax.files import write
 from huemax.tests.test_cli import CliCase
 
 
@@ -121,6 +123,15 @@ class AppThemeTest(CliCase):
     os.remove(self.conf)
     os.mkdir(self.conf)
     self.assertEqual(self.run_cli("set", "nord")[0], 0)
+
+  def test_a_failed_write_leaves_nothing_in_the_dotfiles(self):
+    self.configure("# mine\n")
+    with mock.patch("os.replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
+      conf.set_app("swarmdeck", "nord")
+    with self.assertRaises(UnicodeEncodeError):  # half-way, with the file open
+      write(self.conf, "x\ud800")
+    self.assertEqual(os.listdir(os.path.dirname(self.conf)), ["huemax.conf"])
+    self.assertEqual(self.read(self.conf), "# mine\n")
 
   def test_the_config_keeps_its_other_lines_its_link_and_its_mode(self):
     real = os.path.join(self.tmp.name, "dotfiles.conf")
