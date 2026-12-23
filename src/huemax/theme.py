@@ -1,6 +1,8 @@
-"""Theme names, the search path and the colors.toml parser."""
+"""Theme names, the search path and the theme file parser."""
 import os
 import re
+
+from . import adapters
 
 # (name, core, position on the wheel in degrees); order is the wheel.
 HUES = (
@@ -16,9 +18,10 @@ ROLES = (
   "accent", "ok", "warn", "error", "info", "muted",
 )
 NAMES = HUE_NAMES + ROLES
+MODES = ("dark", "light")
 
 THEME_NAME = re.compile(r"^[a-z0-9][a-z0-9._+-]*$")
-_KEY = re.compile(r"^[a-z][a-z0-9_]*$")
+_KEY = re.compile(r"^[a-z][a-z0-9_-]*$")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -73,44 +76,66 @@ def available():
   return dict(sorted(found.items()))
 
 
-def parse(path, warn=None):
-  """colors.toml to (mode or None, {name: '#rrggbb' or another name}).
-
-  Flat TOML only: `key = "value"` or `key = value`, `#` comments. Unknown keys go to
-  `warn` and are skipped.
-  """
-  mode, values = None, {}
+def _read(path):
+  """{key: (where, value, what follows it)} of a flat TOML file: `key = "value"` or `key = value`, `#` comments."""
   with open(path, encoding="utf-8") as f:
     lines = f.read().splitlines()
+  entries = {}
   for n, raw in enumerate(lines, 1):
     line = raw.strip()
     if not line or line.startswith("#"):
       continue
     where = "%s:%d" % (path, n)
     key, sep, rest = line.partition("=")
-    key, rest = key.strip(), rest.strip()
+    key, rest = key.strip().lower(), rest.strip()
     if not sep or not _KEY.match(key):
       raise ThemeError("%s: expected key = value" % where)
-    if rest.startswith('"'):
-      value, close, tail = rest[1:].partition('"')
+    if rest[:1] in ('"', "'"):
+      value, close, tail = rest[1:].partition(rest[0])
       if not close:
         raise ThemeError("%s: unclosed quote" % where)
     else:
       value, _, tail = rest.partition(" ")
-    tail = tail.strip()
+    entries[key] = (where, value, tail.strip())
+  return entries
+
+
+def parse(path, warn=None):
+  """A theme file to (mode or None, {name: '#rrggbb' or another name}).
+
+  Our own names, or a format adapters.py knows. In a file with our names unknown keys go to
+  `warn` and are skipped.
+  """
+  entries = _read(path)
+  kind = adapters.detect(set(entries))
+
+  def colour(key):
+    where, value, tail = entries[key]
     if tail and not tail.startswith("#"):
       raise ThemeError("%s: unexpected %r after the value" % (where, tail))
+    if kind == "base16" and _HEX.match("#" + value):
+      value = "#" + value
+    if _HEX.match(value):
+      return value.lower()
+    if value in NAMES and key in NAMES:
+      return value
+    raise ThemeError("%s: %s is #rrggbb or a hue or role name, not %r" % (where, key, value))
+
+  if kind:
+    modes = [entries[key][1] for key in ("mode", "theme_type", "variant") if key in entries]
+    if kind == "ansi" and os.path.exists(os.path.join(os.path.dirname(path), "light.mode")):
+      modes.append("light")  # how Omarchy marked a light theme before it had a key for it
+    mode = next((m for m in modes if m in MODES), None)
+    return mode, adapters.translate(kind, set(entries), NAMES, colour)
+
+  mode, values = None, {}
+  for key, (where, value, _) in entries.items():
     if key == "mode":
-      if value not in ("dark", "light"):
+      if value not in MODES:
         raise ThemeError("%s: mode is dark or light" % where)
       mode = value
-    elif key not in NAMES:
-      if warn:
-        warn("%s: unknown key %r, skipped" % (where, key))
-    elif _HEX.match(value):
-      values[key] = value.lower()
-    elif value in NAMES:
-      values[key] = value
-    else:
-      raise ThemeError("%s: %s is #rrggbb or a hue or role name, not %r" % (where, key, value))
+    elif key in NAMES:
+      values[key] = colour(key)
+    elif warn:
+      warn("%s: unknown key %r, skipped" % (where, key))
   return mode, values

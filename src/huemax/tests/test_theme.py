@@ -42,6 +42,9 @@ class ParseTest(unittest.TestCase):
     self.assertIn("mauve", seen[0])
     self.assertIn(":1:", seen[0])
 
+  def test_capitals_in_a_key(self):
+    self.assertEqual(self.parse("Red = '#F38BA8'\n")[1], {"red": "#f38ba8"})
+
   def test_errors_name_the_line(self):
     bad = {
       '[colors]\n': "key = value",

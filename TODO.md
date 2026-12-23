@@ -18,6 +18,6 @@ Tick items rather than renumbering.
 ## Build
 
 - [x] First release (`v0.1.0` with a GitHub release; the installer's default needs `releases/latest`)
-- [ ] Input adapters: Catppuccin names, ANSI with Omarchy keys, base16
+- [x] Input adapters: Catppuccin names, ANSI with Omarchy keys, base16
 - [ ] Templates for apps that cannot read `palette.env` (Ghostty, Claude Code, bat; delta, eza, iTerm2, pi, tmux and zsh are done)
 - [ ] Omarchy adapter, last

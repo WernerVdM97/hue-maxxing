@@ -21,3 +21,25 @@ A flat TOML file: `mode = "dark"` or `"light"`, then `name = "#rrggbb"` lines. A
 - `accent` falls back to `orange`, `ok` `warn` `error` `info` to `green` `yellow` `red` `cyan`, `muted` to `fg_mute`, `on_accent` to `bg_sunk`.
 
 `huemax show <name>` prints the result without switching to it.
+
+## Palettes from elsewhere
+
+`colors.toml` may also hold somebody else's palette, unchanged. huemax looks at the key names, translates them and derives the rest as above.
+
+| Format | Known by | What it gives |
+| --- | --- | --- |
+| Catppuccin's names (`mauve`, `surface0`) | `base` and `text` | every colour but `amber`, `lime` and `magenta`. `sky` is our `cyan`, `sapphire` our `sky` |
+| Omarchy's `colors.toml`, or plain `color0` to `color7` | a background and a foreground | `bg`, `fg`, `accent` and the hues it has. A `light.mode` file beside it counts |
+| base16 (`base00` to `base0F`, `#` optional) | `base00` and `base05` | `bg`, `fg` and eight hues. `base01` to `base03` become the surfaces if they step from `base00` towards `base05` and stop halfway; otherwise the surfaces are derived |
+
+- A file with `bg` and `fg` is always read as ours.
+- Names of ours that the format does not use itself, such as `indigo` or `on_accent`, can be added to the file and win.
+- Omarchy's `muted` is a background, so it is skipped.
+
+So an Omarchy theme works as it is:
+
+```sh
+mkdir -p ~/.config/huemax/themes/rose-pine
+curl -fsSL -o ~/.config/huemax/themes/rose-pine/colors.toml https://raw.githubusercontent.com/basecamp/omarchy/master/themes/rose-pine/colors.toml
+huemax set rose-pine
+```
