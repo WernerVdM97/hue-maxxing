@@ -5,6 +5,8 @@ Tick items rather than renumbering.
 ## backlog
 
 - [x] add an interactive terminal theme picker
+- [ ] integrate pi.dev
+- [ ] create code styler, i.e. assing colours to different code parts, (quotes, functions, variables, syntax, etc)
 
 ## Open
 
